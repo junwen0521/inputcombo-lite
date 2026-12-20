@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InputCombo Pro Lite — Free 60fps Frame-Data & Combo Sandbox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f19'/%3E%3Crect x='10' y='24' width='14' height='16' rx='3' fill='%23f59e0b'/%3E%3Crect x='26' y='24' width='14' height='16' rx='3' fill='%23e11d48'/%3E%3Crect x='42' y='24' width='12' height='16' rx='3' fill='%23475569'/%3E%3Crect x='22' y='15' width='22' height='5' rx='2' fill='%2306b6d4'/%3E%3Cpath d='M14 48h36' stroke='%2306b6d4' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0b0f19;
+  --panel: #111827;
+  --panel2: #162033;
+  --border: #24324a;
+  --text: #e5edf8;
+  --muted: #8fa3bf;
+  --accent: #06b6d4;
+  --amber: #f59e0b;
+  --crimson: #e11d48;
+  --slate: #64748b;
+  --emerald: #10b981;
+  --violet: #8b5cf6;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px; line-height: 1.4;
+  overflow-x: hidden;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 30px; height: 30px; flex-shrink: 0; }
+.brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: rgba(6,182,212,0.16); color: #67e8f9; border: 1px solid rgba(6,182,212,0.35);
+}
+.badge.lite { background: rgba(245,158,11,0.16); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 310px;
+  gap: 12px;
+  padding: 12px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+@media (max-width: 1180px) {
+  .layout { grid-template-columns: 250px minmax(0, 1fr); }
+  .right-col { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+}
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; min-width: 0;
+}
+.card h2 {
+  margin: 0 0 8px 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.7px;
+  color: var(--muted); display: flex; align-items: center; justify-content: space-between;
+}
+.preset-list { display: flex; flex-direction: column; gap: 5px; }
+.preset-btn {
+  width: 100%; text-align: left; padding: 7px 9px; border-radius: 7px;
+  background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+  cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.preset-btn:hover { border-color: var(--accent); }
+.preset-btn.active { background: rgba(6,182,212,0.16); border-color: var(--accent); color: #cffafe; font-weight: 600; }
+.preset-btn.locked { opacity: 0.65; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field label { font-size: 11px; color: var(--muted); }
+.field input, .field select {
+  min-width: 0; width: 100%; padding: 5px 7px; border-radius: 6px;
+  background: var(--bg); border: 1px solid var(--border); color: var(--text); font-size: 12px;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+.check-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.check-row label { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); cursor: pointer; }
+.btn {
+  padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--panel2); color: var(--text); cursor: pointer; font-size: 12px; font-weight: 600;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: #05131c; border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.amber { background: rgba(245,158,11,0.2); border-color: var(--amber); color: #fde68a; }
+.btn.crimson { background: rgba(225,29,72,0.2); border-color: var(--crimson); color: #fecdd3; }
+.btn.violet { background: rgba(139,92,246,0.2); border-color: var(--violet); color: #ddd6fe; }
+.btn.emerald { background: rgba(16,185,129,0.2); border-color: var(--emerald); color: #a7f3d0; }
+.btn.sm { padding: 4px 8px; font-size: 11px; }
+.canvas-wrap {
+  position: relative; width: 100%; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--border); background: #070b14;
+}
+#arenaCanvas { display: block; width: 100%; height: 270px; }
+#timelineCanvas { display: block; width: 100%; height: 74px; }
+.hud-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px;
+}
+@media (max-width: 520px) { .hud-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.metric {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; min-width: 0;
+}
+.metric .k { font-size: 10px; text-transform: uppercase; color: var(--muted); }
+.metric .v { font-size: 14px; font-weight: 700; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gauge-bar { height: 5px; border-radius: 999px; background: #1e293b; overflow: hidden; margin-top: 4px; }
+.gauge-fill { height: 100%; background: var(--accent); transition: width 40ms linear; }
+.arcade-pad { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.macro-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); margin-top: 6px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.move-list { display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto; }
+.move-row {
+  width: 100%; text-align: left; padding: 6px 8px; border-radius: 7px;
+  background: var(--panel2); border: 1px solid var(--border); color: var(--text);
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px;
+}
+.move-row.active { border-color: var(--accent); background: rgba(6,182,212,0.14); }
+.move-row.running { box-shadow: inset 3px 0 0 var(--crimson); }
+.tag {
+  font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #1e293b; color: #cbd5e1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.branch-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.chip {
+  font-size: 11px; padding: 3px 7px; border-radius: 999px; cursor: pointer;
+  background: rgba(6,182,212,0.14); border: 1px solid rgba(6,182,212,0.4); color: #a5f3fc;
+}
+.tape {
+  display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+}
+.tape-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 4px 7px; border-radius: 5px; background: var(--panel2); border: 1px solid var(--border);
+}
+.tape-row .dt { color: var(--muted); min-width: 34px; }
+.tape-row .dir { color: #fde68a; font-weight: 700; min-width: 24px; }
+.tape-row .note { color: #67e8f9; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.audit-list { display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
+.audit-item { padding: 6px 8px; border-radius: 6px; font-size: 11px; border: 1px solid var(--border); }
+.audit-item.ok { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.4); color: #a7f3d0; }
+.audit-item.Warning { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.45); color: #fde68a; }
+.audit-item.Error { background: rgba(225,29,72,0.16); border-color: rgba(225,29,72,0.5); color: #fecdd3; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.tab {
+  padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--panel2); color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 600;
+}
+.tab.active { background: rgba(6,182,212,0.18); border-color: var(--accent); color: #ecfeff; }
+.tab.locked { opacity: 0.65; }
+.export-pre {
+  margin: 0; padding: 10px; border-radius: 7px; background: #070b14; border: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #cbd5e1;
+  max-height: 190px; overflow: auto; white-space: pre;
+}
+.cta-box {
+  background: linear-gradient(135deg, rgba(6,182,212,0.16), rgba(139,92,246,0.16));
+  border: 1px solid rgba(6,182,212,0.45); border-radius: 9px; padding: 10px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.cta-box b { color: #ecfeff; font-size: 13px; }
+.cta-box span { font-size: 11px; color: #cbd5e1; }
+.cta-link {
+  display: inline-block; text-align: center; padding: 7px 10px; border-radius: 7px;
+  background: var(--accent); color: #04131c; font-weight: 700; text-decoration: none; font-size: 12px;
+}
+.cta-link:hover { filter: brightness(1.08); }
+
+</style>
+</head>
+<body data-edition="lite">
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0b0f19" stroke="#24324a" stroke-width="2"/><rect x="10" y="24" width="14" height="16" rx="3" fill="#f59e0b"/><rect x="26" y="24" width="14" height="16" rx="3" fill="#e11d48"/><rect x="42" y="24" width="12" height="16" rx="3" fill="#475569"/><rect x="22" y="15" width="22" height="5" rx="2" fill="#06b6d4"/><path d="M14 48h36" stroke="#06b6d4" stroke-width="3" stroke-linecap="round"/></svg>
+    <div>
+      <h1>InputCombo Pro <span class="badge lite">LITE DEMO</span></h1>
+      <div style="font-size:11px;color:var(--muted)">Input Buffer · Coyote Time · Combo Tree &amp; Move Cancel Engine (60Hz Deterministic)</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)"><input type="checkbox" id="chkAutoHit" checked> Auto Hit-Confirm</label>
+    <button class="btn sm" id="btnPause">⏸ Pause</button>
+    <button class="btn sm" id="btnStep">Step +1f</button>
+    <button class="btn sm" id="btnReset">Reset</button>
+    
+  </div>
+</header>
+
+<main class="layout">
+  <section class="col left-col">
+    <div class="cta-box"><b>InputCombo Pro Lite</b><span>3 of 6 presets unlocked · live 60fps sandbox · JSON preview. Pro adds all 6 presets, CSV &amp; Unity C# exports, file downloads, and the complete Unity C# Runtime + Editor Window (.unitypackage).</span><a class="cta-link" id="upgradeCta" href="https://wuyoung.gumroad.com/l/inputcombo-pro" target="_blank" rel="noopener">Upgrade to InputCombo Pro — $7.99</a></div>
+    <div class="card">
+      <h2>Genre Presets</h2>
+      <div class="preset-list" id="presetList"></div>
+    </div>
+    <div class="card">
+      <h2>Global Timing (Ticks @ 60Hz)</h2>
+      <div class="field-grid">
+        <div class="field"><label>Input Buffer</label><input type="number" id="cfgBuffer" min="0" max="30"></div>
+        <div class="field"><label>Coyote Time</label><input type="number" id="cfgCoyote" min="0" max="30"></div>
+        <div class="field"><label>Jump Buffer</label><input type="number" id="cfgJumpBuf" min="0" max="30"></div>
+        <div class="field"><label>Motion Window</label><input type="number" id="cfgMotionWin" min="2" max="40"></div>
+        <div class="field"><label>Max Meter</label><input type="number" id="cfgMeter" min="0" max="500"></div>
+        <div class="field"><label>Meter Regen/f</label><input type="number" id="cfgRegen" step="0.05" min="0" max="10"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Frame-Data Auditor <span id="auditCount" class="tag">0 findings</span></h2>
+      <div class="audit-list" id="auditList"></div>
+    </div>
+  </section>
+
+  <section class="col center-col">
+    <div class="card">
+      <h2>60fps Live Arena &amp; Coyote Ledge <span class="tag">WASD + J/K/L/Space/Shift/P</span></h2>
+      <div class="canvas-wrap"><canvas id="arenaCanvas"></canvas></div>
+      <div class="hud-strip">
+        <div class="metric"><div class="k">Phase</div><div class="v" id="mPhase">Idle</div></div>
+        <div class="metric"><div class="k">Cancel Window</div><div class="v" id="mCancel">CLOSED</div></div>
+        <div class="metric"><div class="k">Meter</div><div class="v" id="mMeter">100 / 100</div><div class="gauge-bar"><div class="gauge-fill" id="gMeter" style="width:100%"></div></div></div>
+        <div class="metric"><div class="k">Coyote / JumpBuf</div><div class="v" id="mCoyote">0f / 0f</div><div class="gauge-bar"><div class="gauge-fill" id="gCoyote" style="width:0%;background:var(--emerald)"></div></div></div>
+      </div>
+      <div class="arcade-pad">
+        <button class="btn amber" data-btn="Light">J · Light</button>
+        <button class="btn crimson" data-btn="Heavy">K · Heavy</button>
+        <button class="btn violet" data-btn="Special">L · Special</button>
+        <button class="btn emerald" data-btn="Jump">Space · Jump</button>
+        <button class="btn" data-btn="Dash">Shift · Dash</button>
+        <button class="btn" data-btn="Parry">P · Parry</button>
+      </div>
+      <div class="macro-bar">
+        <button class="btn sm primary" data-macro="combo3">▶ 3-Hit + Cancel Demo</button>
+        <button class="btn sm" data-macro="qcf">▶ QCF 236P Special Cancel</button>
+        <button class="btn sm" data-macro="coyote">▶ Coyote Ledge + Air Dash</button>
+        <button class="btn sm" data-macro="parry">▶ Parry → Riposte</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Live Frame-Data Timeline</h2>
+      <div class="canvas-wrap"><canvas id="timelineCanvas"></canvas></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--amber)"></i>Startup</span>
+        <span><i class="dot" style="background:var(--crimson)"></i>Active (Hitbox)</span>
+        <span><i class="dot" style="background:var(--slate)"></i>Recovery</span>
+        <span><i class="dot" style="background:var(--accent)"></i>Cancel Window</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Export <span style="display:flex;gap:6px"><button class="btn sm" id="btnCopyExport">Copy</button></span></h2>
+      <div class="tabs"><button class="tab active" data-tab="json">Unity JSON</button><button class="tab locked" data-tab="csv">Frame-Data CSV 🔒</button><button class="tab locked" data-tab="cs">Unity C# Snippet 🔒</button></div>
+      <pre class="export-pre" id="exportPre"></pre>
+    </div>
+  </section>
+
+  <section class="col right-col">
+    <div class="card">
+      <h2>Move List &amp; Combo Tree</h2>
+      <div class="move-list" id="moveList"></div>
+      
+    </div>
+    <div class="card">
+      <h2>Move Inspector &amp; Branches</h2>
+      <div class="field-grid">
+        <div class="field"><label>Move Id</label><input type="text" id="edId"></div>
+        <div class="field"><label>Display Name</label><input type="text" id="edName"></div>
+        <div class="field"><label>Trigger Button</label><select id="edButton"><option value="None">None</option><option value="Light">Light</option><option value="Heavy">Heavy</option><option value="Special">Special</option><option value="Jump">Jump</option><option value="Dash">Dash</option><option value="Parry">Parry</option></select></div>
+        <div class="field"><label>Trigger Motion</label><select id="edMotion"><option value="None">None</option><option value="QCF">QCF</option><option value="QCB">QCB</option><option value="DP">DP</option><option value="DoubleTapForward">DoubleTapForward</option><option value="DoubleTapBack">DoubleTapBack</option><option value="ChargeBackForward">ChargeBackForward</option></select></div>
+        <div class="field"><label>Startup (f)</label><input type="number" id="edStartup" min="0" max="120"></div>
+        <div class="field"><label>Active (f)</label><input type="number" id="edActive" min="0" max="120"></div>
+        <div class="field"><label>Recovery (f)</label><input type="number" id="edRecovery" min="0" max="120"></div>
+        <div class="field"><label>Priority</label><input type="number" id="edPriority" min="0" max="99"></div>
+        <div class="field"><label>Cancel Start (f)</label><input type="number" id="edCancelStart" min="-1" max="120"></div>
+        <div class="field"><label>Cancel End (f)</label><input type="number" id="edCancelEnd" min="-1" max="120"></div>
+        <div class="field"><label>Damage</label><input type="number" id="edDamage" step="1" min="0"></div>
+        <div class="field"><label>Meter Cost</label><input type="number" id="edMeter" step="1" min="0"></div>
+      </div>
+      <div class="field" style="margin-top:7px"><label>Allowed Follow-Up IDs (comma-separated)</label><input type="text" id="edFollowUps"></div>
+      <div class="check-row">
+        <label><input type="checkbox" id="edStarter"> Starter</label>
+        <label><input type="checkbox" id="edAir"> Air Move</label>
+        <label><input type="checkbox" id="edHitConfirm"> Require Hit-Confirm</label>
+      </div>
+      <div class="branch-chips" id="branchChips"></div>
+    </div>
+    <div class="card">
+      <h2>Input History Tape</h2>
+      <div class="tape" id="historyTape"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function (global) {
+  "use strict";
+
+  const InputButton = {
+    None: "None",
+    Light: "Light",
+    Heavy: "Heavy",
+    Special: "Special",
+    Jump: "Jump",
+    Dash: "Dash",
+    Parry: "Parry"
+  };
+
+  const BUTTON_LIST = ["None", "Light", "Heavy", "Special", "Jump", "Dash", "Parry"];
+  const BUTTON_INDEX = { None: 0, Light: 1, Heavy: 2, Special: 3, Jump: 4, Dash: 5, Parry: 6 };
+
+  const MotionType = {
+    None: "None",
+    QCF: "QCF",
+    QCB: "QCB",
+    DP: "DP",
+    DoubleTapForward: "DoubleTapForward",
+    DoubleTapBack: "DoubleTapBack",
+    ChargeBackForward: "ChargeBackForward"
+  };
+
+  const MOTION_LIST = ["None", "QCF", "QCB", "DP", "DoubleTapForward", "DoubleTapBack", "ChargeBackForward"];
+
+  const MovePhase = {
+    Idle: "Idle",
+    Startup: "Startup",
+    Active: "Active",
+    Recovery: "Recovery"
+  };
+
+  const DEFAULT_PRIORITY = ["Parry", "Special", "Dash", "Heavy", "Light", "Jump"];
+
+  function buttonBit(btn) {
+    const idx = BUTTON_INDEX[btn] || 0;
+    return idx === 0 ? 0 : (1 << (idx - 1));
+  }
+
+  function isPressed(frame, btn) {
+    const b = buttonBit(btn);
+    return b !== 0 && ((frame.pressedMask | 0) & b) !== 0;
+  }
+
+  function isReleased(frame, btn) {
+    const b = buttonBit(btn);
+    return b !== 0 && ((frame.releasedMask | 0) & b) !== 0;
+  }
+
+  function clampDir(d) {
+    return (d >= 1 && d <= 9) ? d : 5;
+  }
+
+  function toLogicalDirection(rawDir, facingRight) {
+    const d = clampDir(rawDir);
+    if (facingRight) return d;
+    if (d === 1) return 3;
+    if (d === 3) return 1;
+    if (d === 4) return 6;
+    if (d === 6) return 4;
+    if (d === 7) return 9;
+    if (d === 9) return 7;
+    return d;
+  }
+
+  function moveTotalTicks(m) {
+    return Math.max(0, m.startupTicks | 0) + Math.max(0, m.activeTicks | 0) + Math.max(0, m.recoveryTicks | 0);
+  }
+
+  function moveHasCancel(m) {
+    return (m.cancelStartTick | 0) >= 0 && (m.cancelEndTick | 0) >= (m.cancelStartTick | 0);
+  }
+
+  function moveIsCancelOpen(m, tickInMove) {
+    if (!moveHasCancel(m)) return false;
+    return tickInMove >= (m.cancelStartTick | 0) && tickInMove <= (m.cancelEndTick | 0);
+  }
+
+  function moveGetPhaseAt(m, tickInMove) {
+    const total = moveTotalTicks(m);
+    if (tickInMove < 0 || tickInMove >= total) return MovePhase.Idle;
+    if (tickInMove < (m.startupTicks | 0)) return MovePhase.Startup;
+    if (tickInMove < (m.startupTicks | 0) + (m.activeTicks | 0)) return MovePhase.Active;
+    return MovePhase.Recovery;
+  }
+
+  function cloneMove(m) {
+    return {
+      id: m.id || "",
+      name: m.name || "",
+      triggerButton: m.triggerButton || "None",
+      triggerMotion: m.triggerMotion || "None",
+      startupTicks: m.startupTicks | 0,
+      activeTicks: m.activeTicks | 0,
+      recoveryTicks: m.recoveryTicks | 0,
+      cancelStartTick: m.cancelStartTick != null ? (m.cancelStartTick | 0) : -1,
+      cancelEndTick: m.cancelEndTick != null ? (m.cancelEndTick | 0) : -1,
+      requireHitConfirm: !!m.requireHitConfirm,
+      meterCost: Number(m.meterCost || 0),
+      damage: Number(m.damage || 0),
+      knockback: Number(m.knockback || 0),
+      isStarter: m.isStarter !== false,
+      isAirMove: !!m.isAirMove,
+      priority: m.priority != null ? (m.priority | 0) : 1,
+      allowedFollowUpIds: Array.isArray(m.allowedFollowUpIds) ? m.allowedFollowUpIds.slice() : []
+    };
+  }
+
+  function cloneConfig(cfg) {
+    return {
+      presetId: cfg.presetId || "custom",
+      presetName: cfg.presetName || "Custom Combo Tree",
+      tickRate: cfg.tickRate != null ? (cfg.tickRate | 0) : 60,
+      defaultBufferTicks: cfg.defaultBufferTicks != null ? (cfg.defaultBufferTicks | 0) : 8,
+      defaultCoyoteTicks: cfg.defaultCoyoteTicks != null ? (cfg.defaultCoyoteTicks | 0) : 7,
+      defaultJumpBufferTicks: cfg.defaultJumpBufferTicks != null ? (cfg.defaultJumpBufferTicks | 0) : 6,
+      motionWindowTicks: cfg.motionWindowTicks != null ? (cfg.motionWindowTicks | 0) : 14,
+      chargeTicks: cfg.chargeTicks != null ? (cfg.chargeTicks | 0) : 18,
+      maxMeter: cfg.maxMeter != null ? Number(cfg.maxMeter) : 100,
+      meterRegenPerTick: cfg.meterRegenPerTick != null ? Number(cfg.meterRegenPerTick) : 0.25,
+      moves: Array.isArray(cfg.moves) ? cfg.moves.map(cloneMove) : []
+    };
+  }
+
+  class InputBuffer {
+    constructor(capacity = 64, defaultLifetimeTicks = 8, priorityOrder = null) {
+      this.capacity = Math.max(4, capacity | 0);
+      this.ring = new Array(this.capacity).fill(null);
+      this.writeIndex = 0;
+      this.count = 0;
+      this.defaultLifetimeTicks = Math.max(0, defaultLifetimeTicks | 0);
+      this.priorityRank = {};
+      this.setPriorityOrder(priorityOrder || DEFAULT_PRIORITY);
+    }
+
+    setPriorityOrder(order) {
+      this.priorityRank = {};
+      if (!order) return;
+      for (let i = 0; i < order.length; i++) this.priorityRank[order[i]] = i;
+    }
+
+    getPriorityRank(btn) {
+      return this.priorityRank[btn] != null ? this.priorityRank[btn] : 999;
+    }
+
+    clear() {
+      this.writeIndex = 0;
+      this.count = 0;
+      this.ring.fill(null);
+    }
+
+    record(button, direction, currentTick, lifetimeTicks = -1, isRelease = false) {
+      if (!button || button === "None") return;
+      const life = lifetimeTicks >= 0 ? (lifetimeTicks | 0) : this.defaultLifetimeTicks;
+      this.ring[this.writeIndex] = {
+        button,
+        direction: clampDir(direction),
+        tickRecorded: currentTick,
+        expiresAtTick: currentTick + life,
+        consumed: false,
+        isRelease: !!isRelease
+      };
+      this.writeIndex = (this.writeIndex + 1) % this.capacity;
+      if (this.count < this.capacity) this.count++;
+    }
+
+    recordFrame(frame, currentTick, lifetimeTicks = -1) {
+      const dir = clampDir(frame.direction);
+      for (let b = 1; b <= 6; b++) {
+        const btn = BUTTON_LIST[b];
+        if (isPressed(frame, btn)) this.record(btn, dir, currentTick, lifetimeTicks, false);
+        if (isReleased(frame, btn)) this.record(btn, dir, currentTick, lifetimeTicks, true);
+      }
+    }
+
+    findIndex(button, currentTick, includeReleases = false) {
+      for (let i = 0; i < this.count; i++) {
+        const idx = (this.writeIndex - 1 - i + this.capacity * 2) % this.capacity;
+        const e = this.ring[idx];
+        if (!e || e.consumed) continue;
+        if (!includeReleases && e.isRelease) continue;
+        if (e.button !== button) continue;
+        if (currentTick > e.expiresAtTick) continue;
+        return idx;
+      }
+      return -1;
+    }
+
+    hasBuffered(button, currentTick, includeReleases = false) {
+      return this.findIndex(button, currentTick, includeReleases) >= 0;
+    }
+
+    tryConsume(button, currentTick, includeReleases = false) {
+      const idx = this.findIndex(button, currentTick, includeReleases);
+      if (idx < 0) return null;
+      this.ring[idx].consumed = true;
+      return this.ring[idx];
+    }
+
+    getActiveSnapshot(currentTick, includeReleases = false) {
+      const out = [];
+      for (let i = this.count - 1; i >= 0; i--) {
+        const idx = (this.writeIndex - 1 - i + this.capacity * 2) % this.capacity;
+        const e = this.ring[idx];
+        if (!e || e.consumed) continue;
+        if (!includeReleases && e.isRelease) continue;
+        if (currentTick > e.expiresAtTick) continue;
+        out.push(e);
+      }
+      return out;
+    }
+  }
+
+  class CoyoteTimer {
+    constructor(coyoteWindowTicks = 7, jumpBufferWindowTicks = 6) {
+      this.coyoteWindowTicks = Math.max(0, coyoteWindowTicks | 0);
+      this.jumpBufferWindowTicks = Math.max(0, jumpBufferWindowTicks | 0);
+      this.reset();
+    }
+
+    reset() {
+      this.coyoteRemaining = 0;
+      this.jumpBufferRemaining = 0;
+      this.wasGrounded = false;
+      this.jumpConsumedInAir = false;
+      this.jumpActive = false;
+    }
+
+    step(isGrounded, jumpPressed, jumpReleased) {
+      let jumpTriggered = false;
+      let coyoteJump = false;
+      let jumpCut = false;
+
+      if (isGrounded) {
+        this.coyoteRemaining = this.coyoteWindowTicks;
+        this.jumpConsumedInAir = false;
+        if (!this.wasGrounded) this.jumpActive = false;
+      } else {
+        if (this.coyoteRemaining > 0 && !this.jumpConsumedInAir) this.coyoteRemaining--;
+        else this.coyoteRemaining = 0;
+      }
+
+      if (jumpPressed) this.jumpBufferRemaining = this.jumpBufferWindowTicks + 1;
+      else if (this.jumpBufferRemaining > 0) this.jumpBufferRemaining--;
+
+      const canJumpNow = isGrounded || (this.coyoteRemaining > 0 && !this.jumpConsumedInAir);
+      if (this.jumpBufferRemaining > 0 && canJumpNow) {
+        jumpTriggered = true;
+        coyoteJump = !isGrounded;
+        this.jumpBufferRemaining = 0;
+        this.coyoteRemaining = 0;
+        this.jumpConsumedInAir = true;
+        this.jumpActive = true;
+      }
+
+      if (jumpReleased && this.jumpActive && !isGrounded) {
+        jumpCut = true;
+        this.jumpActive = false;
+      }
+
+      this.wasGrounded = isGrounded;
+
+      return {
+        coyoteAvailable: isGrounded || (this.coyoteRemaining > 0 && !this.jumpConsumedInAir),
+        coyoteTicksRemaining: this.coyoteRemaining,
+        jumpBufferTicksRemaining: this.jumpBufferRemaining,
+        jumpTriggered,
+        coyoteJumpTriggered: coyoteJump,
+        jumpCutTriggered: jumpCut
+      };
+    }
+  }
+
+  class MotionDetector {
+    constructor(capacity = 64, windowTicks = 14, chargeTicks = 18) {
+      this.capacity = Math.max(16, capacity | 0);
+      this.history = new Array(this.capacity).fill(null);
+      this.writeIndex = 0;
+      this.count = 0;
+      this.windowTicks = Math.max(1, windowTicks | 0);
+      this.chargeTicks = Math.max(1, chargeTicks | 0);
+    }
+
+    clear() {
+      this.writeIndex = 0;
+      this.count = 0;
+      this.history.fill(null);
+    }
+
+    record(rawDir, facingRight, currentTick) {
+      const logical = toLogicalDirection(rawDir, facingRight);
+      this.history[this.writeIndex] = { tick: currentTick, logicalDir: logical };
+      this.writeIndex = (this.writeIndex + 1) % this.capacity;
+      if (this.count < this.capacity) this.count++;
+      return logical;
+    }
+
+    matchSequence(currentTick, seq) {
+      if (this.count === 0 || !seq || seq.length === 0) return false;
+      const minTick = currentTick - this.windowTicks;
+      let seqIdx = seq.length - 1;
+      for (let i = 0; i < this.count; i++) {
+        const idx = (this.writeIndex - 1 - i + this.capacity * 2) % this.capacity;
+        const s = this.history[idx];
+        if (!s || s.tick < minTick) break;
+        if (s.logicalDir === seq[seqIdx]) {
+          seqIdx--;
+          if (seqIdx < 0) return true;
+        }
+      }
+      return false;
+    }
+
+    matchChargeBackForward(currentTick) {
+      if (this.count === 0) return false;
+      let forwardTick = -1;
+      const minForwardTick = currentTick - this.windowTicks;
+      for (let i = 0; i < this.count; i++) {
+        const idx = (this.writeIndex - 1 - i + this.capacity * 2) % this.capacity;
+        const s = this.history[idx];
+        if (!s || s.tick < minForwardTick) break;
+        if (s.logicalDir === 6 || s.logicalDir === 3 || s.logicalDir === 9) {
+          forwardTick = s.tick;
+          break;
+        }
+      }
+      if (forwardTick < 0) return false;
+
+      let backRun = 0;
+      let neutralGap = 0;
+      for (let i = 0; i < this.count; i++) {
+        const idx = (this.writeIndex - 1 - i + this.capacity * 2) % this.capacity;
+        const s = this.history[idx];
+        if (!s || s.tick >= forwardTick) continue;
+        const isBack = s.logicalDir === 4 || s.logicalDir === 1 || s.logicalDir === 7;
+        if (isBack) {
+          backRun++;
+          if (backRun >= this.chargeTicks) return true;
+        } else if (backRun === 0 && neutralGap < 3) {
+          neutralGap++;
+        } else {
+          break;
+        }
+      }
+      return backRun >= this.chargeTicks;
+    }
+
+    matches(motion, currentTick) {
+      switch (motion) {
+        case "None": return true;
+        case "QCF": return this.matchSequence(currentTick, [2, 3, 6]) || this.matchSequence(currentTick, [2, 6]);
+        case "QCB": return this.matchSequence(currentTick, [2, 1, 4]) || this.matchSequence(currentTick, [2, 4]);
+        case "DP": return this.matchSequence(currentTick, [6, 2, 3]) || this.matchSequence(currentTick, [6, 2, 6]);
+        case "DoubleTapForward": return this.matchSequence(currentTick, [6, 5, 6]);
+        case "DoubleTapBack": return this.matchSequence(currentTick, [4, 5, 4]);
+        case "ChargeBackForward": return this.matchChargeBackForward(currentTick);
+        default: return false;
+      }
+    }
+
+    detectPrimaryMotion(currentTick) {
+      if (this.matches("DP", currentTick)) return "DP";
+      if (this.matches("QCF", currentTick)) return "QCF";
+      if (this.matches("QCB", currentTick)) return "QCB";
+      if (this.matches("ChargeBackForward", currentTick)) return "ChargeBackForward";
+      if (this.matches("DoubleTapForward", currentTick)) return "DoubleTapForward";
+      if (this.matches("DoubleTapBack", currentTick)) return "DoubleTapBack";
+      return "None";
+    }
+  }
+
+  class ComboRunner {
+    constructor(config, maxHistory = 64) {
+      this.config = cloneConfig(config || {});
+      this.maxHistory = Math.max(8, maxHistory | 0);
+      this.history = [];
+      this.buffer = new InputBuffer(64, this.config.defaultBufferTicks);
+      this.coyote = new CoyoteTimer(this.config.defaultCoyoteTicks, this.config.defaultJumpBufferTicks);
+      this.motion = new MotionDetector(64, this.config.motionWindowTicks, this.config.chargeTicks);
+      this.reset();
+    }
+
+    loadConfig(config) {
+      this.config = cloneConfig(config || {});
+      this.buffer.defaultLifetimeTicks = Math.max(0, this.config.defaultBufferTicks | 0);
+      this.coyote.coyoteWindowTicks = Math.max(0, this.config.defaultCoyoteTicks | 0);
+      this.coyote.jumpBufferWindowTicks = Math.max(0, this.config.defaultJumpBufferTicks | 0);
+      this.motion.windowTicks = Math.max(1, this.config.motionWindowTicks | 0);
+      this.motion.chargeTicks = Math.max(1, this.config.chargeTicks | 0);
+      this.reset();
+    }
+
+    reset() {
+      this.tick = 0;
+      this.activeMove = null;
+      this.tickInMove = 0;
+      this.hitConfirmedInMove = false;
+      this.meter = Math.fround(this.config.maxMeter);
+      this.comboCount = 0;
+      this.lastHistoryTick = 0;
+      this.buffer.clear();
+      this.coyote.reset();
+      this.motion.clear();
+      this.history = [];
+    }
+
+    notifyHit() {
+      if (this.activeMove) this.hitConfirmedInMove = true;
+    }
+
+    findMove(id) {
+      if (!id) return null;
+      for (let i = 0; i < this.config.moves.length; i++) {
+        if (this.config.moves[i].id === id) return this.config.moves[i];
+      }
+      return null;
+    }
+
+    step(frame) {
+      this.tick++;
+      const dir = clampDir(frame.direction);
+      const facingRight = frame.facingRight !== false;
+      const isGrounded = frame.isGrounded !== false;
+      const logicalDir = this.motion.record(dir, facingRight, this.tick);
+      const detectedMotion = this.motion.detectPrimaryMotion(this.tick);
+
+      this.buffer.recordFrame(frame, this.tick, this.config.defaultBufferTicks);
+
+      const coyoteRes = this.coyote.step(isGrounded, isPressed(frame, "Jump"), isReleased(frame, "Jump"));
+
+      if (this.config.meterRegenPerTick > 0 && this.meter < this.config.maxMeter) {
+        this.meter = Math.fround(Math.min(this.config.maxMeter, Math.fround(this.meter + Math.fround(this.config.meterRegenPerTick))));
+      }
+
+      let triggeredMoveId = "";
+      let endedMoveId = "";
+      let cancelTriggered = false;
+      let consumedButton = "None";
+
+      if (this.activeMove) {
+        if (frame.hitConfirmed) this.hitConfirmedInMove = true;
+        this.tickInMove++;
+        if (this.tickInMove >= moveTotalTicks(this.activeMove)) {
+          endedMoveId = this.activeMove.id;
+          this.activeMove = null;
+          this.tickInMove = 0;
+          this.hitConfirmedInMove = false;
+          this.comboCount = 0;
+        }
+      }
+
+      if (this.activeMove) {
+        const cancelOpen = moveIsCancelOpen(this.activeMove, this.tickInMove);
+        const hitOk = !this.activeMove.requireHitConfirm || this.hitConfirmedInMove;
+        if (cancelOpen && hitOk && this.activeMove.allowedFollowUpIds && this.activeMove.allowedFollowUpIds.length > 0) {
+          const picked = this.selectBestMove(this.activeMove.allowedFollowUpIds, isGrounded);
+          if (picked.move) {
+            if (picked.button !== "None") {
+              this.buffer.tryConsume(picked.button, this.tick);
+              consumedButton = picked.button;
+            }
+            endedMoveId = this.activeMove.id;
+            this.startMove(picked.move, true);
+            triggeredMoveId = picked.move.id;
+            cancelTriggered = true;
+          }
+        }
+      } else {
+        const picked = this.selectBestStarter(isGrounded);
+        if (picked.move) {
+          if (picked.button !== "None") {
+            this.buffer.tryConsume(picked.button, this.tick);
+            consumedButton = picked.button;
+          }
+          this.startMove(picked.move, false);
+          triggeredMoveId = picked.move.id;
+        }
+      }
+
+      this.recordHistoryIfNeeded(frame, dir, logicalDir, detectedMotion, triggeredMoveId, cancelTriggered, coyoteRes);
+
+      const phase = this.activeMove ? moveGetPhaseAt(this.activeMove, this.tickInMove) : MovePhase.Idle;
+      const hitboxActive = phase === MovePhase.Active;
+      const cancelWindowOpen = !!(this.activeMove && moveIsCancelOpen(this.activeMove, this.tickInMove) && (!this.activeMove.requireHitConfirm || this.hitConfirmedInMove));
+
+      return {
+        tick: this.tick,
+        activeMoveId: this.activeMove ? this.activeMove.id : "",
+        activeMoveName: this.activeMove ? this.activeMove.name : "",
+        phase,
+        tickInMove: this.activeMove ? this.tickInMove : 0,
+        moveTotalTicks: this.activeMove ? moveTotalTicks(this.activeMove) : 0,
+        cancelWindowOpen,
+        hitboxActive,
+        hitConfirmed: this.hitConfirmedInMove,
+        triggeredMoveId,
+        cancelTriggered,
+        endedMoveId,
+        consumedBufferedButton: consumedButton,
+        detectedMotion,
+        coyoteAvailable: coyoteRes.coyoteAvailable,
+        coyoteTicksRemaining: coyoteRes.coyoteTicksRemaining,
+        jumpBufferTicksRemaining: coyoteRes.jumpBufferTicksRemaining,
+        jumpTriggered: coyoteRes.jumpTriggered,
+        coyoteJumpTriggered: coyoteRes.coyoteJumpTriggered,
+        jumpCutTriggered: coyoteRes.jumpCutTriggered,
+        meter: Number(this.meter.toFixed(4)),
+        comboCount: this.comboCount
+      };
+    }
+
+    startMove(move, isCancel) {
+      this.activeMove = move;
+      this.tickInMove = 0;
+      this.hitConfirmedInMove = false;
+      if (move.meterCost > 0) {
+        this.meter = Math.fround(Math.max(0, Math.fround(this.meter - Math.fround(move.meterCost))));
+      }
+      this.comboCount = isCancel ? (this.comboCount + 1) : 1;
+    }
+
+    selectBestStarter(isGrounded) {
+      let best = null;
+      let bestBtn = "None";
+      let bestScore = -2147483648;
+      for (let i = 0; i < this.config.moves.length; i++) {
+        const m = this.config.moves[i];
+        if (!m || !m.isStarter) continue;
+        const c = this.canTriggerMove(m, isGrounded);
+        if (!c.ok) continue;
+        const score = this.scoreCandidate(m);
+        if (score > bestScore) {
+          bestScore = score;
+          best = m;
+          bestBtn = c.button;
+        }
+      }
+      return { move: best, button: bestBtn };
+    }
+
+    selectBestMove(allowedIds, isGrounded) {
+      let best = null;
+      let bestBtn = "None";
+      let bestScore = -2147483648;
+      for (let i = 0; i < allowedIds.length; i++) {
+        const m = this.findMove(allowedIds[i]);
+        if (!m) continue;
+        const c = this.canTriggerMove(m, isGrounded);
+        if (!c.ok) continue;
+        const score = this.scoreCandidate(m);
+        if (score > bestScore) {
+          bestScore = score;
+          best = m;
+          bestBtn = c.button;
+        }
+      }
+      return { move: best, button: bestBtn };
+    }
+
+    canTriggerMove(move, isGrounded) {
+      if (moveTotalTicks(move) <= 0) return { ok: false, button: "None" };
+      if (move.isAirMove && isGrounded) return { ok: false, button: "None" };
+      if (!move.isAirMove && !isGrounded) return { ok: false, button: "None" };
+      if (move.meterCost > 0 && this.meter < Math.fround(move.meterCost)) return { ok: false, button: "None" };
+      if (move.triggerMotion && move.triggerMotion !== "None") {
+        if (!this.motion.matches(move.triggerMotion, this.tick)) return { ok: false, button: "None" };
+      }
+      if (move.triggerButton && move.triggerButton !== "None") {
+        if (!this.buffer.hasBuffered(move.triggerButton, this.tick)) return { ok: false, button: "None" };
+        return { ok: true, button: move.triggerButton };
+      }
+      return { ok: !!(move.triggerMotion && move.triggerMotion !== "None"), button: "None" };
+    }
+
+    scoreCandidate(move) {
+      const motionBonus = (move.triggerMotion && move.triggerMotion !== "None") ? 1000 : 0;
+      const priorityScore = (move.priority | 0) * 10;
+      const btnTiebreak = 20 - Math.min(20, this.buffer.getPriorityRank(move.triggerButton));
+      return motionBonus + priorityScore + btnTiebreak;
+    }
+
+    recordHistoryIfNeeded(frame, rawDir, logicalDir, detectedMotion, triggeredMoveId, cancelTriggered, coyoteRes) {
+      let pressedBtn = "None";
+      for (let b = 1; b <= 6; b++) {
+        if (isPressed(frame, BUTTON_LIST[b])) {
+          pressedBtn = BUTTON_LIST[b];
+          break;
+        }
+      }
+      const dirChanged = rawDir !== 5;
+      const hasEvent = pressedBtn !== "None" || !!triggeredMoveId || coyoteRes.jumpTriggered || coyoteRes.jumpCutTriggered;
+      if (!hasEvent && !dirChanged) return;
+      if (!hasEvent && this.history.length > 0 && this.history[this.history.length - 1].direction === rawDir && this.history[this.history.length - 1].button === "None") {
+        return;
+      }
+      let note = "";
+      if (triggeredMoveId) note = cancelTriggered ? ("CANCEL→" + triggeredMoveId) : ("START:" + triggeredMoveId);
+      else if (coyoteRes.coyoteJumpTriggered) note = "COYOTE JUMP";
+      else if (coyoteRes.jumpTriggered) note = "JUMP";
+      else if (coyoteRes.jumpCutTriggered) note = "JUMP CUT";
+
+      const delta = this.tick - this.lastHistoryTick;
+      this.lastHistoryTick = this.tick;
+      if (this.history.length >= this.maxHistory) this.history.shift();
+      this.history.push({
+        tick: this.tick,
+        tickDelta: delta,
+        direction: rawDir,
+        logicalDirection: logicalDir,
+        button: pressedBtn,
+        detectedMotion,
+        note
+      });
+    }
+  }
+
+  function auditConfig(config) {
+    const findings = [];
+    if (!config) {
+      findings.push({ code: "NULL_CONFIG", severity: "Error", moveId: "", message: "ComboConfig is null." });
+      return findings;
+    }
+    if (config.tickRate < 10 || config.tickRate > 240) {
+      findings.push({ code: "UNUSUAL_TICK_RATE", severity: "Warning", moveId: "", message: "TickRate " + config.tickRate + " Hz is outside typical 10-240 Hz range." });
+    }
+    if (config.defaultBufferTicks < 1) {
+      findings.push({ code: "BUFFER_TOO_SHORT", severity: "Warning", moveId: "", message: "DefaultBufferTicks (" + config.defaultBufferTicks + ") is shorter than 1 tick; buffered inputs will not carry across ticks." });
+    }
+    if (!config.moves || config.moves.length === 0) {
+      findings.push({ code: "NO_MOVES", severity: "Warning", moveId: "", message: "ComboConfig has no moves defined." });
+      return findings;
+    }
+
+    const byId = new Map();
+    for (let i = 0; i < config.moves.length; i++) {
+      const m = config.moves[i];
+      if (!m) continue;
+      if (!m.id || !m.id.trim()) {
+        findings.push({ code: "EMPTY_MOVE_ID", severity: "Error", moveId: "", message: "Move at index " + i + " has an empty Id." });
+        continue;
+      }
+      if (byId.has(m.id)) {
+        findings.push({ code: "DUPLICATE_MOVE_ID", severity: "Error", moveId: m.id, message: "Duplicate move Id '" + m.id + "'." });
+      } else {
+        byId.set(m.id, m);
+      }
+    }
+
+    for (let i = 0; i < config.moves.length; i++) {
+      const m = config.moves[i];
+      if (!m) continue;
+      const id = m.id || "";
+      const total = moveTotalTicks(m);
+      if (m.startupTicks < 0 || m.activeTicks < 0 || m.recoveryTicks < 0 || total <= 0) {
+        findings.push({ code: "INVALID_TIMING", severity: "Error", moveId: id, message: "Move '" + id + "' has invalid frame timings (negative or 0 total ticks)." });
+      }
+      if (m.damage > 0 && m.activeTicks <= 0) {
+        findings.push({ code: "ZERO_ACTIVE_FRAMES", severity: "Warning", moveId: id, message: "Move '" + id + "' deals " + m.damage + " damage but has 0 active frames." });
+      }
+      if (m.cancelStartTick >= 0 || m.cancelEndTick >= 0) {
+        if (m.cancelStartTick < 0 || m.cancelEndTick < m.cancelStartTick || m.cancelEndTick >= total) {
+          findings.push({ code: "CANCEL_WINDOW_OUT_OF_RANGE", severity: "Warning", moveId: id, message: "Move '" + id + "' cancel window [" + m.cancelStartTick + ".." + m.cancelEndTick + "] is outside move duration [0.." + (total - 1) + "]." });
+        }
+      }
+      if (Array.isArray(m.allowedFollowUpIds)) {
+        for (let j = 0; j < m.allowedFollowUpIds.length; j++) {
+          const target = m.allowedFollowUpIds[j];
+          if (!target || !byId.has(target)) {
+            findings.push({ code: "BROKEN_FOLLOWUP_ID", severity: "Error", moveId: id, message: "Move '" + id + "' references unknown follow-up move '" + (target || "") + "'." });
+          }
+        }
+      }
+    }
+
+    const reachable = new Set();
+    const queue = [];
+    for (const m of config.moves) {
+      if (m && m.isStarter && m.id && m.id.trim() && !reachable.has(m.id)) {
+        reachable.add(m.id);
+        queue.push(m.id);
+      }
+    }
+    while (queue.length > 0) {
+      const cur = queue.shift();
+      const m = byId.get(cur);
+      if (!m || !Array.isArray(m.allowedFollowUpIds)) continue;
+      for (const nxt of m.allowedFollowUpIds) {
+        if (nxt && byId.has(nxt) && !reachable.has(nxt)) {
+          reachable.add(nxt);
+          queue.push(nxt);
+        }
+      }
+    }
+    for (const m of config.moves) {
+      if (m && m.id && m.id.trim() && !reachable.has(m.id)) {
+        findings.push({ code: "UNREACHABLE_MOVE", severity: "Warning", moveId: m.id, message: "Move '" + m.id + "' is not a starter and cannot be reached from any starter move." });
+      }
+    }
+
+    const visited = new Set();
+    const stack = new Set();
+    const reported = new Set();
+    function dfs(id) {
+      const m = byId.get(id);
+      if (!m || m.startupTicks !== 0 || m.cancelStartTick !== 0 || !moveHasCancel(m)) return;
+      if (stack.has(id)) {
+        if (!reported.has(id)) {
+          reported.add(id);
+          findings.push({ code: "ZERO_STARTUP_CANCEL_LOOP", severity: "Error", moveId: id, message: "Move '" + id + "' participates in a 0-startup, tick-0 cancel loop." });
+        }
+        return;
+      }
+      if (visited.has(id)) return;
+      visited.add(id);
+      stack.add(id);
+      for (const nxt of (m.allowedFollowUpIds || [])) {
+        if (nxt && byId.has(nxt)) dfs(nxt);
+      }
+      stack.delete(id);
+    }
+    for (const id of byId.keys()) dfs(id);
+    return findings;
+  }
+
+  function fmtFloat(v) {
+    if (Math.abs(v - Math.round(v)) < 0.0001) return String(Math.round(v));
+    return String(Number(v.toFixed(4)));
+  }
+
+  function toJson(cfg) {
+    const out = {
+      presetId: cfg.presetId || "",
+      presetName: cfg.presetName || "",
+      tickRate: cfg.tickRate | 0,
+      defaultBufferTicks: cfg.defaultBufferTicks | 0,
+      defaultCoyoteTicks: cfg.defaultCoyoteTicks | 0,
+      defaultJumpBufferTicks: cfg.defaultJumpBufferTicks | 0,
+      motionWindowTicks: cfg.motionWindowTicks | 0,
+      chargeTicks: cfg.chargeTicks | 0,
+      maxMeter: Number(fmtFloat(cfg.maxMeter)),
+      meterRegenPerTick: Number(fmtFloat(cfg.meterRegenPerTick)),
+      moves: (cfg.moves || []).map(m => ({
+        id: m.id || "",
+        name: m.name || "",
+        triggerButton: m.triggerButton || "None",
+        triggerMotion: m.triggerMotion || "None",
+        startupTicks: m.startupTicks | 0,
+        activeTicks: m.activeTicks | 0,
+        recoveryTicks: m.recoveryTicks | 0,
+        cancelStartTick: m.cancelStartTick | 0,
+        cancelEndTick: m.cancelEndTick | 0,
+        requireHitConfirm: !!m.requireHitConfirm,
+        meterCost: Number(fmtFloat(m.meterCost || 0)),
+        damage: Number(fmtFloat(m.damage || 0)),
+        knockback: Number(fmtFloat(m.knockback || 0)),
+        isStarter: !!m.isStarter,
+        isAirMove: !!m.isAirMove,
+        priority: m.priority | 0,
+        allowedFollowUpIds: Array.isArray(m.allowedFollowUpIds) ? m.allowedFollowUpIds.slice() : []
+      }))
+    };
+    return JSON.stringify(out, null, 2).replace(/"allowedFollowUpIds": \[\n\s*([\s\S]*?)\n\s*\]/g, (_, inner) => "\"allowedFollowUpIds\": [" + inner.replace(/\s*\n\s*/g, " ") + "]") + "\n";
+  }
+
+  function csvCell(s) {
+    const str = String(s || "");
+    if (/[,"\n\r]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
+    return str;
+  }
+
+  function toCsv(cfg) {
+    const lines = ["Id,Name,TriggerButton,TriggerMotion,Startup,Active,Recovery,Total,CancelStart,CancelEnd,RequireHitConfirm,MeterCost,Damage,Knockback,IsStarter,IsAirMove,Priority,FollowUps"];
+    for (const m of (cfg.moves || [])) {
+      lines.push([
+        csvCell(m.id),
+        csvCell(m.name),
+        m.triggerButton || "None",
+        m.triggerMotion || "None",
+        m.startupTicks | 0,
+        m.activeTicks | 0,
+        m.recoveryTicks | 0,
+        moveTotalTicks(m),
+        m.cancelStartTick | 0,
+        m.cancelEndTick | 0,
+        m.requireHitConfirm ? "true" : "false",
+        fmtFloat(m.meterCost || 0),
+        fmtFloat(m.damage || 0),
+        fmtFloat(m.knockback || 0),
+        m.isStarter ? "true" : "false",
+        m.isAirMove ? "true" : "false",
+        m.priority | 0,
+        csvCell((m.allowedFollowUpIds || []).join(";"))
+      ].join(","));
+    }
+    return lines.join("\n") + "\n";
+  }
+
+  function q(s) { return JSON.stringify(String(s || "")); }
+
+  function toCSharpSnippet(cfg, methodName = "BuildComboConfig") {
+    const lines = [
+      "using System.Collections.Generic;",
+      "using InputComboPro;",
+      "",
+      "public static class GeneratedComboPreset",
+      "{",
+      "    public static ComboConfig " + (methodName || "BuildComboConfig") + "()",
+      "    {",
+      "        return new ComboConfig",
+      "        {",
+      "            PresetId = " + q(cfg.presetId) + ",",
+      "            PresetName = " + q(cfg.presetName) + ",",
+      "            TickRate = " + (cfg.tickRate | 0) + ",",
+      "            DefaultBufferTicks = " + (cfg.defaultBufferTicks | 0) + ",",
+      "            DefaultCoyoteTicks = " + (cfg.defaultCoyoteTicks | 0) + ",",
+      "            DefaultJumpBufferTicks = " + (cfg.defaultJumpBufferTicks | 0) + ",",
+      "            MotionWindowTicks = " + (cfg.motionWindowTicks | 0) + ",",
+      "            ChargeTicks = " + (cfg.chargeTicks | 0) + ",",
+      "            MaxMeter = " + fmtFloat(cfg.maxMeter) + "f,",
+      "            MeterRegenPerTick = " + fmtFloat(cfg.meterRegenPerTick) + "f,",
+      "            Moves = new List<MoveDefinition>",
+      "            {"
+    ];
+    const moves = cfg.moves || [];
+    moves.forEach((m, i) => {
+      const fups = (m.allowedFollowUpIds || []).map(q).join(", ");
+      lines.push("                new MoveDefinition");
+      lines.push("                {");
+      lines.push("                    Id = " + q(m.id) + ",");
+      lines.push("                    Name = " + q(m.name) + ",");
+      lines.push("                    TriggerButton = InputButton." + (m.triggerButton || "None") + ",");
+      lines.push("                    TriggerMotion = MotionType." + (m.triggerMotion || "None") + ",");
+      lines.push("                    StartupTicks = " + (m.startupTicks | 0) + ",");
+      lines.push("                    ActiveTicks = " + (m.activeTicks | 0) + ",");
+      lines.push("                    RecoveryTicks = " + (m.recoveryTicks | 0) + ",");
+      lines.push("                    CancelStartTick = " + (m.cancelStartTick | 0) + ",");
+      lines.push("                    CancelEndTick = " + (m.cancelEndTick | 0) + ",");
+      lines.push("                    RequireHitConfirm = " + (m.requireHitConfirm ? "true" : "false") + ",");
+      lines.push("                    MeterCost = " + fmtFloat(m.meterCost || 0) + "f,");
+      lines.push("                    Damage = " + fmtFloat(m.damage || 0) + "f,");
+      lines.push("                    Knockback = " + fmtFloat(m.knockback || 0) + "f,");
+      lines.push("                    IsStarter = " + (m.isStarter ? "true" : "false") + ",");
+      lines.push("                    IsAirMove = " + (m.isAirMove ? "true" : "false") + ",");
+      lines.push("                    Priority = " + (m.priority | 0) + ",");
+      lines.push("                    AllowedFollowUpIds = new[] { " + fups + " }");
+      lines.push("                }" + (i + 1 < moves.length ? "," : ""));
+    });
+    lines.push("            }");
+    lines.push("        };");
+    lines.push("    }");
+    lines.push("}");
+    return lines.join("\n") + "\n";
+  }
+
+  const PRESETS = [
+    {
+      presetId: "hack-slash",
+      presetName: "Hack & Slash 3-Hit + Launcher",
+      tickRate: 60, defaultBufferTicks: 8, defaultCoyoteTicks: 6, defaultJumpBufferTicks: 6, motionWindowTicks: 14, chargeTicks: 18, maxMeter: 100, meterRegenPerTick: 0.25,
+      moves: [
+        { id: "light_1", name: "Slash I", triggerButton: "Light", triggerMotion: "None", startupTicks: 4, activeTicks: 3, recoveryTicks: 9, cancelStartTick: 5, cancelEndTick: 14, requireHitConfirm: false, meterCost: 0, damage: 12, knockback: 1.5, isStarter: true, isAirMove: false, priority: 1, allowedFollowUpIds: ["light_2", "launcher", "dash_cancel"] },
+        { id: "light_2", name: "Slash II", triggerButton: "Light", triggerMotion: "None", startupTicks: 5, activeTicks: 3, recoveryTicks: 10, cancelStartTick: 6, cancelEndTick: 16, requireHitConfirm: false, meterCost: 0, damage: 15, knockback: 2, isStarter: false, isAirMove: false, priority: 2, allowedFollowUpIds: ["light_3", "launcher", "dash_cancel"] },
+        { id: "light_3", name: "Cross Finisher", triggerButton: "Light", triggerMotion: "None", startupTicks: 7, activeTicks: 4, recoveryTicks: 14, cancelStartTick: 9, cancelEndTick: 18, requireHitConfirm: false, meterCost: 0, damage: 28, knockback: 6, isStarter: false, isAirMove: false, priority: 3, allowedFollowUpIds: ["whirlwind", "dash_cancel"] },
+        { id: "launcher", name: "Rising Launcher", triggerButton: "Heavy", triggerMotion: "None", startupTicks: 6, activeTicks: 4, recoveryTicks: 12, cancelStartTick: 8, cancelEndTick: 16, requireHitConfirm: false, meterCost: 0, damage: 22, knockback: 5.5, isStarter: true, isAirMove: false, priority: 4, allowedFollowUpIds: ["whirlwind", "dash_cancel"] },
+        { id: "whirlwind", name: "Whirlwind Burst", triggerButton: "Special", triggerMotion: "None", startupTicks: 5, activeTicks: 8, recoveryTicks: 12, cancelStartTick: -1, cancelEndTick: -1, requireHitConfirm: false, meterCost: 25, damage: 40, knockback: 8, isStarter: true, isAirMove: false, priority: 6, allowedFollowUpIds: [] },
+        { id: "dash_cancel", name: "Step Dash", triggerButton: "Dash", triggerMotion: "None", startupTicks: 2, activeTicks: 5, recoveryTicks: 4, cancelStartTick: 6, cancelEndTick: 10, requireHitConfirm: false, meterCost: 10, damage: 0, knockback: 0, isStarter: true, isAirMove: false, priority: 5, allowedFollowUpIds: ["light_1", "launcher"] },
+        { id: "air_helm", name: "Air Helm Breaker", triggerButton: "Heavy", triggerMotion: "None", startupTicks: 5, activeTicks: 6, recoveryTicks: 8, cancelStartTick: -1, cancelEndTick: -1, requireHitConfirm: false, meterCost: 0, damage: 30, knockback: 5, isStarter: true, isAirMove: true, priority: 4, allowedFollowUpIds: [] }
+      ]
+    },
+    {
+      presetId: "souls-like",
+      presetName: "Souls-Like Heavy/Light + Roll Cancel",
+      tickRate: 60, defaultBufferTicks: 10, defaultCoyoteTicks: 5, defaultJumpBufferTicks: 5, motionWindowTicks: 12, chargeTicks: 20, maxMeter: 100, meterRegenPerTick: 0.4,
+      moves: [
+        { id: "r1_slash", name: "R1 Sword Slash", triggerButton: "Light", triggerMotion: "None", startupTicks: 8, activeTicks: 4, recoveryTicks: 14, cancelStartTick: 12, cancelEndTick: 24, requireHitConfirm: false, meterCost: 15, damage: 24, knockback: 3, isStarter: true, isAirMove: false, priority: 2, allowedFollowUpIds: ["r1_follow", "roll_dodge"] },
+        { id: "r1_follow", name: "R1 Backswing", triggerButton: "Light", triggerMotion: "None", startupTicks: 9, activeTicks: 4, recoveryTicks: 16, cancelStartTick: 14, cancelEndTick: 26, requireHitConfirm: false, meterCost: 15, damage: 28, knockback: 3.5, isStarter: false, isAirMove: false, priority: 2, allowedFollowUpIds: ["r2_heavy", "roll_dodge"] },
+        { id: "r2_heavy", name: "R2 Overhead Cleave", triggerButton: "Heavy", triggerMotion: "None", startupTicks: 16, activeTicks: 5, recoveryTicks: 20, cancelStartTick: 24, cancelEndTick: 38, requireHitConfirm: false, meterCost: 30, damage: 58, knockback: 9, isStarter: true, isAirMove: false, priority: 4, allowedFollowUpIds: ["roll_dodge"] },
+        { id: "weapon_art", name: "Ash of War Stance", triggerButton: "Special", triggerMotion: "None", startupTicks: 10, activeTicks: 6, recoveryTicks: 18, cancelStartTick: 18, cancelEndTick: 30, requireHitConfirm: false, meterCost: 35, damage: 65, knockback: 10, isStarter: true, isAirMove: false, priority: 6, allowedFollowUpIds: ["roll_dodge"] },
+        { id: "roll_dodge", name: "I-Frame Roll", triggerButton: "Dash", triggerMotion: "None", startupTicks: 2, activeTicks: 11, recoveryTicks: 7, cancelStartTick: 14, cancelEndTick: 19, requireHitConfirm: false, meterCost: 20, damage: 0, knockback: 0, isStarter: true, isAirMove: false, priority: 5, allowedFollowUpIds: ["roll_poke"] },
+        { id: "roll_poke", name: "Rolling Thrust", triggerButton: "Light", triggerMotion: "None", startupTicks: 6, activeTicks: 4, recoveryTicks: 12, cancelStartTick: 12, cancelEndTick: 20, requireHitConfirm: false, meterCost: 14, damage: 26, knockback: 4, isStarter: false, isAirMove: false, priority: 3, allowedFollowUpIds: ["r1_follow", "roll_dodge"] }
+      ]
+    },
+    {
+      presetId: "metroidvania",
+      presetName: "Metroidvania Platformer (Coyote + Air Dash)",
+      tickRate: 60, defaultBufferTicks: 7, defaultCoyoteTicks: 8, defaultJumpBufferTicks: 7, motionWindowTicks: 12, chargeTicks: 16, maxMeter: 100, meterRegenPerTick: 0.5,
+      moves: [
+        { id: "nail_slash", name: "Nail Slash", triggerButton: "Light", triggerMotion: "None", startupTicks: 3, activeTicks: 4, recoveryTicks: 6, cancelStartTick: 5, cancelEndTick: 11, requireHitConfirm: false, meterCost: 0, damage: 14, knockback: 2, isStarter: true, isAirMove: false, priority: 2, allowedFollowUpIds: ["nail_up", "ground_dash", "soul_blast"] },
+        { id: "nail_up", name: "Cyclone Slash", triggerButton: "Heavy", triggerMotion: "None", startupTicks: 5, activeTicks: 6, recoveryTicks: 9, cancelStartTick: 9, cancelEndTick: 17, requireHitConfirm: false, meterCost: 0, damage: 24, knockback: 4, isStarter: true, isAirMove: false, priority: 3, allowedFollowUpIds: ["ground_dash", "soul_blast"] },
+        { id: "ground_dash", name: "Mothwing Dash", triggerButton: "Dash", triggerMotion: "None", startupTicks: 1, activeTicks: 7, recoveryTicks: 4, cancelStartTick: 7, cancelEndTick: 11, requireHitConfirm: false, meterCost: 0, damage: 0, knockback: 0, isStarter: true, isAirMove: false, priority: 5, allowedFollowUpIds: ["nail_slash"] },
+        { id: "soul_blast", name: "Vengeful Spirit", triggerButton: "Special", triggerMotion: "None", startupTicks: 4, activeTicks: 5, recoveryTicks: 10, cancelStartTick: -1, cancelEndTick: -1, requireHitConfirm: false, meterCost: 33, damage: 36, knockback: 6, isStarter: true, isAirMove: false, priority: 6, allowedFollowUpIds: [] },
+        { id: "air_slash", name: "Air Nail Pogo", triggerButton: "Light", triggerMotion: "None", startupTicks: 3, activeTicks: 4, recoveryTicks: 6, cancelStartTick: 5, cancelEndTick: 11, requireHitConfirm: false, meterCost: 0, damage: 14, knockback: 2.5, isStarter: true, isAirMove: true, priority: 2, allowedFollowUpIds: ["air_dash", "air_dive"] },
+        { id: "air_dash", name: "Air Shadow Dash", triggerButton: "Dash", triggerMotion: "None", startupTicks: 1, activeTicks: 8, recoveryTicks: 4, cancelStartTick: 7, cancelEndTick: 11, requireHitConfirm: false, meterCost: 10, damage: 0, knockback: 0, isStarter: true, isAirMove: true, priority: 5, allowedFollowUpIds: ["air_slash"] },
+        { id: "air_dive", name: "Desolate Dive", triggerButton: "Heavy", triggerMotion: "None", startupTicks: 5, activeTicks: 10, recoveryTicks: 8, cancelStartTick: -1, cancelEndTick: -1, requireHitConfirm: false, meterCost: 25, damage: 42, knockback: 7, isStarter: true, isAirMove: true, priority: 4, allowedFollowUpIds: [] }
+      ]
+    },
+    {
+      presetId: "fighter-2d",
+      presetName: "2D Fighter (QCF/DP Motion + Special Cancel)",
+      tickRate: 60, defaultBufferTicks: 6, defaultCoyoteTicks: 0, defaultJumpBufferTicks: 4, motionWindowTicks: 14, chargeTicks: 18, maxMeter: 100, meterRegenPerTick: 0.2,
+      moves: [
+        { id: "jab", name: "5LP Jab", triggerButton: "Light", triggerMotion: "None", startupTicks: 4, activeTicks: 3, recoveryTicks: 7, cancelStartTick: 4, cancelEndTick: 10, requireHitConfirm: false, meterCost: 0, damage: 10, knockback: 1, isStarter: true, isAirMove: false, priority: 1, allowedFollowUpIds: ["medium_kick", "hadouken", "shoryuken", "tatsu"] },
+        { id: "medium_kick", name: "2MK Low Forward", triggerButton: "Heavy", triggerMotion: "None", startupTicks: 6, activeTicks: 4, recoveryTicks: 12, cancelStartTick: 6, cancelEndTick: 14, requireHitConfirm: true, meterCost: 0, damage: 18, knockback: 2.5, isStarter: true, isAirMove: false, priority: 2, allowedFollowUpIds: ["hadouken", "shoryuken", "tatsu", "super_art"] },
+        { id: "hadouken", name: "236P Fireball (QCF)", triggerButton: "Light", triggerMotion: "QCF", startupTicks: 8, activeTicks: 4, recoveryTicks: 16, cancelStartTick: 8, cancelEndTick: 15, requireHitConfirm: false, meterCost: 0, damage: 26, knockback: 5, isStarter: true, isAirMove: false, priority: 6, allowedFollowUpIds: ["super_art"] },
+        { id: "tatsu", name: "214K Hurricane (QCB)", triggerButton: "Heavy", triggerMotion: "QCB", startupTicks: 7, activeTicks: 8, recoveryTicks: 14, cancelStartTick: -1, cancelEndTick: -1, requireHitConfirm: false, meterCost: 0, damage: 32, knockback: 6.5, isStarter: true, isAirMove: false, priority: 6, allowedFollowUpIds: [] },
+        { id: "shoryuken", name: "623P Dragon Punch (DP)", triggerButton: "Special", triggerMotion: "DP", startupTicks: 3, activeTicks: 6, recoveryTicks: 18, cancelStartTick: 3, cancelEndTick: 10, requireHitConfirm: false, meterCost: 0, damage: 36, knockback: 8, isStarter: true, isAirMove: false, priority: 8, allowedFollowUpIds: ["super_art"] },
+        { id: "super_art", name: "EX Super Finisher", triggerButton: "Special", triggerMotion: "QCF", startupTicks: 5, activeTicks: 10, recoveryTicks: 16, cancelStartTick: -1, cancelEndTick: -1, requireHitConfirm: false, meterCost: 50, damage: 75, knockback: 12, isStarter: true, isAirMove: false, priority: 10, allowedFollowUpIds: [] },
+        { id: "fwd_dash", name: "66 Forward Dash", triggerButton: "None", triggerMotion: "DoubleTapForward", startupTicks: 2, activeTicks: 6, recoveryTicks: 4, cancelStartTick: 6, cancelEndTick: 10, requireHitConfirm: false, meterCost: 0, damage: 0, knockback: 0, isStarter: true, isAirMove: false, priority: 4, allowedFollowUpIds: ["jab", "medium_kick"] }
+      ]
+    },
+    {
+      presetId: "twin-stick",
+      presetName: "Twin-Stick Dash-Cancel",
+      tickRate: 60, defaultBufferTicks: 7, defaultCoyoteTicks: 4, defaultJumpBufferTicks: 4, motionWindowTicks: 12, chargeTicks: 14, maxMeter: 100, meterRegenPerTick: 0.6,
+      moves: [
+        { id: "burst_shot", name: "Pulse Burst", triggerButton: "Light", triggerMotion: "None", startupTicks: 3, activeTicks: 4, recoveryTicks: 7, cancelStartTick: 4, cancelEndTick: 12, requireHitConfirm: false, meterCost: 0, damage: 14, knockback: 1, isStarter: true, isAirMove: false, priority: 2, allowedFollowUpIds: ["rail_shot", "blink_dash", "nova_emp"] },
+        { id: "rail_shot", name: "Railgun Snipe", triggerButton: "Heavy", triggerMotion: "None", startupTicks: 9, activeTicks: 3, recoveryTicks: 14, cancelStartTick: 11, cancelEndTick: 22, requireHitConfirm: false, meterCost: 15, damage: 44, knockback: 7, isStarter: true, isAirMove: false, priority: 4, allowedFollowUpIds: ["blink_dash"] },
+        { id: "blink_dash", name: "Phase Blink", triggerButton: "Dash", triggerMotion: "None", startupTicks: 1, activeTicks: 5, recoveryTicks: 4, cancelStartTick: 5, cancelEndTick: 9, requireHitConfirm: false, meterCost: 15, damage: 0, knockback: 0, isStarter: true, isAirMove: false, priority: 6, allowedFollowUpIds: ["dash_shot", "nova_emp"] },
+        { id: "dash_shot", name: "Blink Scatter", triggerButton: "Light", triggerMotion: "None", startupTicks: 2, activeTicks: 4, recoveryTicks: 8, cancelStartTick: 5, cancelEndTick: 12, requireHitConfirm: false, meterCost: 0, damage: 22, knockback: 3.5, isStarter: false, isAirMove: false, priority: 5, allowedFollowUpIds: ["rail_shot", "blink_dash"] },
+        { id: "nova_emp", name: "EMP Nova", triggerButton: "Special", triggerMotion: "None", startupTicks: 5, activeTicks: 6, recoveryTicks: 12, cancelStartTick: 10, cancelEndTick: 18, requireHitConfirm: false, meterCost: 40, damage: 52, knockback: 9, isStarter: true, isAirMove: false, priority: 7, allowedFollowUpIds: ["blink_dash"] }
+      ]
+    },
+    {
+      presetId: "parry-riposte",
+      presetName: "Parry & Riposte Counter",
+      tickRate: 60, defaultBufferTicks: 8, defaultCoyoteTicks: 5, defaultJumpBufferTicks: 5, motionWindowTicks: 12, chargeTicks: 16, maxMeter: 100, meterRegenPerTick: 0.35,
+      moves: [
+        { id: "deflect", name: "Steel Deflect (Parry)", triggerButton: "Parry", triggerMotion: "None", startupTicks: 2, activeTicks: 7, recoveryTicks: 10, cancelStartTick: 2, cancelEndTick: 12, requireHitConfirm: true, meterCost: 0, damage: 0, knockback: 2, isStarter: true, isAirMove: false, priority: 9, allowedFollowUpIds: ["riposte", "mikiri_dash"] },
+        { id: "riposte", name: "Deathblow Riposte", triggerButton: "Heavy", triggerMotion: "None", startupTicks: 4, activeTicks: 5, recoveryTicks: 14, cancelStartTick: 9, cancelEndTick: 18, requireHitConfirm: false, meterCost: 0, damage: 70, knockback: 10, isStarter: false, isAirMove: false, priority: 8, allowedFollowUpIds: ["mikiri_dash"] },
+        { id: "quick_cut", name: "Katana Cut I", triggerButton: "Light", triggerMotion: "None", startupTicks: 5, activeTicks: 3, recoveryTicks: 9, cancelStartTick: 5, cancelEndTick: 14, requireHitConfirm: false, meterCost: 0, damage: 16, knockback: 2, isStarter: true, isAirMove: false, priority: 2, allowedFollowUpIds: ["quick_cut_2", "deflect", "mikiri_dash"] },
+        { id: "quick_cut_2", name: "Katana Cut II", triggerButton: "Light", triggerMotion: "None", startupTicks: 5, activeTicks: 3, recoveryTicks: 10, cancelStartTick: 6, cancelEndTick: 15, requireHitConfirm: false, meterCost: 0, damage: 20, knockback: 2.5, isStarter: false, isAirMove: false, priority: 3, allowedFollowUpIds: ["ichimonji", "deflect"] },
+        { id: "ichimonji", name: "Ichimonji Overhead", triggerButton: "Special", triggerMotion: "None", startupTicks: 10, activeTicks: 5, recoveryTicks: 14, cancelStartTick: 14, cancelEndTick: 24, requireHitConfirm: false, meterCost: 25, damage: 48, knockback: 7, isStarter: true, isAirMove: false, priority: 6, allowedFollowUpIds: ["deflect"] },
+        { id: "mikiri_dash", name: "Step-In Counter Dash", triggerButton: "Dash", triggerMotion: "None", startupTicks: 2, activeTicks: 6, recoveryTicks: 6, cancelStartTick: 6, cancelEndTick: 11, requireHitConfirm: false, meterCost: 0, damage: 0, knockback: 0, isStarter: true, isAirMove: false, priority: 5, allowedFollowUpIds: ["quick_cut", "deflect"] }
+      ]
+    }
+  ];
+
+  global.InputComboEngine = {
+    InputButton,
+    BUTTON_LIST,
+    MotionType,
+    MOTION_LIST,
+    MovePhase,
+    buttonBit,
+    toLogicalDirection,
+    moveTotalTicks,
+    moveHasCancel,
+    moveIsCancelOpen,
+    moveGetPhaseAt,
+    cloneMove,
+    cloneConfig,
+    InputBuffer,
+    CoyoteTimer,
+    MotionDetector,
+    ComboRunner,
+    auditConfig,
+    toJson,
+    toCsv,
+    toCSharpSnippet,
+    PRESETS,
+    getPreset(id) {
+      return cloneConfig(PRESETS.find(p => p.presetId === id) || PRESETS[0]);
+    }
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  "use strict";
+  const E = window.InputComboEngine;
+  const IS_LITE = document.body.dataset.edition === "lite";
+  const LITE_UNLOCKED = new Set(["hack-slash", "metroidvania", "fighter-2d"]);
+  const UPGRADE_URL = "https://wuyoung.gumroad.com/l/inputcombo-pro";
+
+  const DIR_GLYPHS = { 1: "↙", 2: "↓", 3: "↘", 4: "←", 5: "•", 6: "→", 7: "↖", 8: "↑", 9: "↗" };
+
+  let config = E.getPreset("hack-slash");
+  let runner = new E.ComboRunner(config, 40);
+  let selectedMoveIdx = 0;
+  let exportTab = "json";
+  let paused = false;
+  let autoHitConfirm = true;
+  let facingRight = true;
+
+  // Arena fighter visual state
+  const arena = {
+    x: 190,
+    y: 0, // height above ground (0 = on ledge/ground)
+    vy: 0,
+    ledgeRight: 365,
+    grounded: true,
+    dummyX: 430,
+    dummyHitFlash: 0,
+    dummyKnockX: 0,
+    sparks: [],
+    lastStep: null,
+    bannerText: "",
+    bannerTicks: 0
+  };
+
+  // Input queues
+  const heldKeys = new Set();
+  let queuedPressedMask = 0;
+  let queuedReleasedMask = 0;
+  let macroQueue = []; // array of { dir, btn, hit, groundedOverride }
+
+  const KEY_TO_BTN = {
+    KeyJ: "Light",
+    KeyK: "Heavy",
+    KeyL: "Special",
+    Space: "Jump",
+    ShiftLeft: "Dash",
+    ShiftRight: "Dash",
+    KeyP: "Parry"
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function currentDirectionFromKeys() {
+    const left = heldKeys.has("KeyA") || heldKeys.has("ArrowLeft");
+    const right = heldKeys.has("KeyD") || heldKeys.has("ArrowRight");
+    const up = heldKeys.has("KeyW") || heldKeys.has("ArrowUp");
+    const down = heldKeys.has("KeyS") || heldKeys.has("ArrowDown");
+    const hx = (right ? 1 : 0) - (left ? 1 : 0);
+    const hy = (up ? 1 : 0) - (down ? 1 : 0);
+    if (hy > 0) return hx < 0 ? 7 : hx > 0 ? 9 : 8;
+    if (hy < 0) return hx < 0 ? 1 : hx > 0 ? 3 : 2;
+    return hx < 0 ? 4 : hx > 0 ? 6 : 5;
+  }
+
+  function triggerButton(btn) {
+    queuedPressedMask |= E.buttonBit(btn);
+  }
+
+  function loadPreset(id) {
+    if (IS_LITE && !LITE_UNLOCKED.has(id)) {
+      showBanner("Pro Preset — Upgrade to unlock all 6 presets");
+      return;
+    }
+    config = E.getPreset(id);
+    runner.loadConfig(config);
+    selectedMoveIdx = 0;
+    macroQueue = [];
+    resetArenaPose();
+    renderAll();
+  }
+
+  function resetArenaPose() {
+    arena.x = 220;
+    arena.y = 0;
+    arena.vy = 0;
+    arena.grounded = true;
+    arena.dummyHitFlash = 0;
+    arena.dummyKnockX = 0;
+    arena.sparks = [];
+    arena.lastStep = null;
+  }
+
+  function showBanner(text, ticks = 75) {
+    arena.bannerText = text;
+    arena.bannerTicks = ticks;
+  }
+
+  function queueMacro(kind) {
+    macroQueue = [];
+    if (kind === "combo3") {
+      if (config.presetId !== "hack-slash") loadPreset("hack-slash");
+      resetArenaPose();
+      arena.x = 345;
+      runner.reset();
+      // Light 1 -> wait 5 -> Light 2 -> wait 6 -> Light 3 -> wait 9 -> Special
+      const pushWait = n => { for (let i = 0; i < n; i++) macroQueue.push({ dir: 5, btn: "None" }); };
+      macroQueue.push({ dir: 5, btn: "Light" }); pushWait(5);
+      macroQueue.push({ dir: 5, btn: "Light" }); pushWait(6);
+      macroQueue.push({ dir: 5, btn: "Light" }); pushWait(9);
+      macroQueue.push({ dir: 5, btn: "Special" }); pushWait(26);
+      showBanner("Macro: 3-Hit Combo → Whirlwind Cancel");
+    } else if (kind === "qcf") {
+      if (config.presetId !== "fighter-2d") loadPreset("fighter-2d");
+      resetArenaPose();
+      arena.x = 340;
+      runner.reset();
+      const pushWait = n => { for (let i = 0; i < n; i++) macroQueue.push({ dir: 5, btn: "None" }); };
+      macroQueue.push({ dir: 5, btn: "Light" });
+      macroQueue.push({ dir: 2, btn: "None" });
+      macroQueue.push({ dir: 3, btn: "None" });
+      macroQueue.push({ dir: 6, btn: "None" });
+      macroQueue.push({ dir: 6, btn: "Light" }); // QCF Hadouken cancel!
+      pushWait(5);
+      macroQueue.push({ dir: 2, btn: "None" });
+      macroQueue.push({ dir: 3, btn: "None" });
+      macroQueue.push({ dir: 6, btn: "Special" }); // QCF Super cancel!
+      pushWait(30);
+      showBanner("Macro: 5LP Jab → 236P Fireball → EX Super");
+    } else if (kind === "coyote") {
+      if (config.presetId !== "metroidvania") loadPreset("metroidvania");
+      resetArenaPose();
+      arena.x = 340;
+      runner.reset();
+      // Walk off ledge (6 ticks), wait 3 air ticks, press Jump (coyote jump!), then Air Dash
+      for (let i = 0; i < 7; i++) macroQueue.push({ dir: 6, btn: "None" });
+      for (let i = 0; i < 3; i++) macroQueue.push({ dir: 6, btn: "None", forceAir: true });
+      macroQueue.push({ dir: 6, btn: "Jump", forceAir: true });
+      for (let i = 0; i < 5; i++) macroQueue.push({ dir: 6, btn: "None", forceAir: true });
+      macroQueue.push({ dir: 6, btn: "Dash", forceAir: true });
+      for (let i = 0; i < 16; i++) macroQueue.push({ dir: 5, btn: "None" });
+      showBanner("Macro: Ledge Walk-Off → Coyote Jump → Air Dash");
+    } else if (kind === "parry") {
+      if (!IS_LITE && config.presetId !== "parry-riposte") loadPreset("parry-riposte");
+      resetArenaPose();
+      arena.x = 345;
+      runner.reset();
+      macroQueue.push({ dir: 5, btn: "Parry" });
+      macroQueue.push({ dir: 5, btn: "None", hit: true });
+      macroQueue.push({ dir: 5, btn: "Heavy", hit: true });
+      for (let i = 0; i < 24; i++) macroQueue.push({ dir: 5, btn: "None" });
+      showBanner("Macro: Steel Deflect (Hit Confirm) → Riposte");
+    }
+  }
+
+  function stepSimulation() {
+    let dir = currentDirectionFromKeys();
+    let pressed = queuedPressedMask;
+    let released = queuedReleasedMask;
+    let hit = autoHitConfirm;
+    let forceAir = false;
+
+    if (macroQueue.length > 0) {
+      const m = macroQueue.shift();
+      dir = m.dir != null ? m.dir : 5;
+      if (m.btn && m.btn !== "None") pressed |= E.buttonBit(m.btn);
+      if (m.hit) hit = true;
+      if (m.forceAir) forceAir = true;
+    }
+
+    queuedPressedMask = 0;
+    queuedReleasedMask = 0;
+
+    // Update arena horizontal movement & ledge physics
+    const moveSpeed = 4.2;
+    if (dir === 6 || dir === 3 || dir === 9) { arena.x = Math.min(520, arena.x + moveSpeed); facingRight = true; }
+    if (dir === 4 || dir === 1 || dir === 7) { arena.x = Math.max(40, arena.x - moveSpeed); facingRight = false; }
+
+    const overLedge = arena.x <= arena.ledgeRight;
+    if (forceAir && arena.y === 0) {
+      arena.x = Math.max(arena.x, arena.ledgeRight + 10);
+      arena.grounded = false;
+    }
+
+    const frame = {
+      direction: dir,
+      pressedMask: pressed,
+      heldMask: pressed,
+      releasedMask: released,
+      isGrounded: arena.grounded && !forceAir,
+      facingRight,
+      hitConfirmed: hit
+    };
+
+    const res = runner.step(frame);
+    arena.lastStep = res;
+
+    // Apply jump & gravity
+    if (res.jumpTriggered) {
+      arena.vy = 9.5;
+      arena.grounded = false;
+      showBanner(res.coyoteJumpTriggered ? "COYOTE JUMP!" : "JUMP", 40);
+    }
+    if (res.jumpCutTriggered && arena.vy > 3.5) {
+      arena.vy = 3.5;
+      showBanner("VARIABLE JUMP CUT", 35);
+    }
+    if (!arena.grounded || arena.vy > 0 || !overLedge) {
+      arena.y += arena.vy;
+      arena.vy -= 0.65;
+      const floorY = overLedge ? 0 : -45;
+      if (arena.y <= floorY) {
+        arena.y = floorY;
+        arena.vy = 0;
+        arena.grounded = overLedge;
+        if (!overLedge && arena.y <= -44) {
+          // Respawn cleanly onto ledge
+          arena.x = 220;
+          arena.y = 0;
+          arena.grounded = true;
+        }
+      } else {
+        arena.grounded = false;
+      }
+    }
+
+    // Active hitbox sparks on dummy
+    if (res.hitboxActive) {
+      arena.dummyHitFlash = 6;
+      arena.dummyKnockX = Math.min(26, arena.dummyKnockX + 3.5);
+      if (arena.sparks.length < 24) {
+        for (let i = 0; i < 3; i++) {
+          arena.sparks.push({
+            x: arena.dummyX + arena.dummyKnockX - 10,
+            y: 168 + (Math.random() * 28 - 14),
+            vx: (Math.random() * 4 + 1.5) * (facingRight ? 1 : -1),
+            vy: Math.random() * 4 - 2.5,
+            life: 14
+          });
+        }
+      }
+    } else {
+      if (arena.dummyHitFlash > 0) arena.dummyHitFlash--;
+      arena.dummyKnockX *= 0.85;
+    }
+
+    if (res.cancelTriggered) {
+      showBanner("CANCEL → " + res.activeMoveName, 45);
+    }
+    if (arena.bannerTicks > 0) arena.bannerTicks--;
+
+    for (let i = arena.sparks.length - 1; i >= 0; i--) {
+      const s = arena.sparks[i];
+      s.x += s.vx; s.y += s.vy; s.life--;
+      if (s.life <= 0) arena.sparks.splice(i, 1);
+    }
+
+    updateLiveHud(res);
+    drawArena(res);
+    drawTimeline(res);
+    renderTape();
+  }
+
+  function drawArena(res) {
+    const cv = $("arenaCanvas");
+    if (!cv) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth || 640;
+    const h = cv.clientHeight || 270;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Background grid
+    ctx.fillStyle = "#070b14";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(36,50,74,0.35)";
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (let gy = 0; gy < h; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+    const scaleX = w / 560;
+    const groundY = h - 52;
+    const ledgePx = arena.ledgeRight * scaleX;
+
+    // Platform ledge
+    ctx.fillStyle = "#162033";
+    ctx.fillRect(0, groundY, ledgePx, h - groundY);
+    ctx.strokeStyle = "#06b6d4";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(ledgePx, groundY); ctx.lineTo(ledgePx, h); ctx.stroke();
+
+    // Coyote zone indicator past ledge
+    ctx.fillStyle = "rgba(16,185,129,0.14)";
+    ctx.fillRect(ledgePx, groundY - 6, 48 * scaleX, 12);
+    ctx.fillStyle = "#6ee7b7";
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.fillText("COYOTE LEDGE", ledgePx - 86, groundY + 18);
+
+    // Training dummy (on right side)
+    const dx = (arena.dummyX + arena.dummyKnockX) * scaleX;
+    const dy = groundY;
+    ctx.fillStyle = arena.dummyHitFlash > 0 ? "#fb7185" : "#334155";
+    ctx.strokeStyle = arena.dummyHitFlash > 0 ? "#fff1f2" : "#64748b";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(dx - 14, dy - 64, 28, 64, 8);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(dx, dy - 76, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Fighter stick figure
+    const fx = arena.x * scaleX;
+    const fy = groundY - arena.y;
+    const dirSign = facingRight ? 1 : -1;
+    let bodyColor = "#e2e8f0";
+    if (res && res.phase === "Startup") bodyColor = "#f59e0b";
+    else if (res && res.phase === "Active") bodyColor = "#e11d48";
+    else if (res && res.phase === "Recovery") bodyColor = "#94a3b8";
+
+    ctx.strokeStyle = bodyColor;
+    ctx.lineWidth = 4;
+    ctx.lineCap = "round";
+    // Head
+    ctx.beginPath(); ctx.arc(fx, fy - 62, 10, 0, Math.PI * 2); ctx.stroke();
+    // Torso
+    const lean = res && res.phase === "Active" ? 10 * dirSign : (res && res.phase === "Startup" ? -7 * dirSign : 0);
+    ctx.beginPath(); ctx.moveTo(fx, fy - 52); ctx.lineTo(fx + lean, fy - 24); ctx.stroke();
+    // Legs
+    ctx.beginPath();
+    ctx.moveTo(fx + lean, fy - 24); ctx.lineTo(fx - 10, fy);
+    ctx.moveTo(fx + lean, fy - 24); ctx.lineTo(fx + 12, fy);
+    ctx.stroke();
+    // Weapon / Attack arm
+    const armReach = res && res.phase === "Active" ? 44 * dirSign : (res && res.phase === "Startup" ? -14 * dirSign : 16 * dirSign);
+    ctx.beginPath();
+    ctx.moveTo(fx + lean * 0.4, fy - 44);
+    ctx.lineTo(fx + armReach, fy - 40);
+    ctx.stroke();
+
+    // Active hitbox slash arc
+    if (res && res.hitboxActive) {
+      ctx.strokeStyle = "rgba(225,29,72,0.85)";
+      ctx.fillStyle = "rgba(225,29,72,0.22)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(fx + 22 * dirSign, fy - 42, 34, facingRight ? -1.1 : Math.PI - 1.1, facingRight ? 0.9 : Math.PI + 0.9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(fx + 22 * dirSign, fy - 42, 30, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Cancel window aura ring
+    if (res && res.cancelWindowOpen) {
+      ctx.strokeStyle = "rgba(6,182,212,0.85)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(fx, fy - 38, 36, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Hit sparks
+    for (const s of arena.sparks) {
+      ctx.fillStyle = "#fde047";
+      ctx.fillRect(s.x * scaleX, s.y, 4, 4);
+    }
+
+    // Top-left live state overlay
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 12px ui-sans-serif, system-ui";
+    const moveLabel = res && res.activeMoveName ? (res.activeMoveName + " [" + res.phase + " " + res.tickInMove + "/" + res.moveTotalTicks + "]") : "IDLE — Press J/K/L/Space/Shift/P or click below";
+    ctx.fillText(moveLabel, 12, 22);
+
+    if (res && res.comboCount > 0) {
+      ctx.fillStyle = "#67e8f9";
+      ctx.font = "bold 22px ui-sans-serif, system-ui";
+      ctx.fillText(res.comboCount + " HIT", w - 92, 30);
+    }
+
+    if (arena.bannerTicks > 0 && arena.bannerText) {
+      ctx.fillStyle = "rgba(6,182,212,0.18)";
+      ctx.strokeStyle = "#06b6d4";
+      ctx.lineWidth = 1;
+      const bw = Math.min(w - 24, ctx.measureText(arena.bannerText).width + 24);
+      ctx.beginPath(); ctx.roundRect(12, 32, bw, 22, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#cffafe";
+      ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.fillText(arena.bannerText, 22, 47);
+    }
+  }
+
+  function drawTimeline(res) {
+    const cv = $("timelineCanvas");
+    if (!cv) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth || 640;
+    const h = cv.clientHeight || 74;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#070b14";
+    ctx.fillRect(0, 0, w, h);
+
+    const activeMove = (res && res.activeMoveId) ? config.moves.find(m => m.id === res.activeMoveId) : config.moves[selectedMoveIdx];
+    if (!activeMove) return;
+
+    const total = Math.max(1, E.moveTotalTicks(activeMove));
+    const padX = 10;
+    const barW = w - padX * 2;
+    const px = barW / total;
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "11px ui-monospace, monospace";
+    ctx.fillText(activeMove.name + " (" + activeMove.startupTicks + "S / " + activeMove.activeTicks + "A / " + activeMove.recoveryTicks + "R = " + total + "f)", padX, 14);
+
+    // Cancel window top overlay
+    if (E.moveHasCancel(activeMove)) {
+      const cs = Math.max(0, Math.min(total - 1, activeMove.cancelStartTick));
+      const ce = Math.max(cs, Math.min(total - 1, activeMove.cancelEndTick));
+      ctx.fillStyle = "#06b6d4";
+      ctx.fillRect(padX + cs * px, 20, (ce - cs + 1) * px, 7);
+    }
+
+    // Startup / Active / Recovery segments
+    if (activeMove.startupTicks > 0) {
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(padX, 30, activeMove.startupTicks * px, 24);
+    }
+    if (activeMove.activeTicks > 0) {
+      ctx.fillStyle = "#e11d48";
+      ctx.fillRect(padX + activeMove.startupTicks * px, 30, activeMove.activeTicks * px, 24);
+    }
+    if (activeMove.recoveryTicks > 0) {
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(padX + (activeMove.startupTicks + activeMove.activeTicks) * px, 30, activeMove.recoveryTicks * px, 24);
+    }
+
+    // Frame grid ticks
+    ctx.strokeStyle = "rgba(11,15,25,0.55)";
+    ctx.lineWidth = 1;
+    for (let f = 1; f < total; f++) {
+      const gx = padX + f * px;
+      ctx.beginPath(); ctx.moveTo(gx, 30); ctx.lineTo(gx, 54); ctx.stroke();
+    }
+
+    // Playhead
+    if (res && res.activeMoveId === activeMove.id) {
+      const ph = padX + (res.tickInMove + 0.5) * px;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(ph - 1.5, 18, 3, 44);
+    }
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.fillText("0f", padX, 68);
+    ctx.fillText(total + "f", w - padX - 24, 68);
+  }
+
+  function updateLiveHud(res) {
+    if (!res) return;
+    $("mPhase").textContent = res.phase;
+    $("mCancel").textContent = res.cancelWindowOpen ? "OPEN" : "CLOSED";
+    $("mCancel").style.color = res.cancelWindowOpen ? "#67e8f9" : "#94a3b8";
+    $("mMeter").textContent = res.meter.toFixed(0) + " / " + config.maxMeter;
+    $("gMeter").style.width = Math.min(100, Math.max(0, (res.meter / Math.max(1, config.maxMeter)) * 100)) + "%";
+    $("mCoyote").textContent = res.coyoteTicksRemaining + "f / Buf " + res.jumpBufferTicksRemaining + "f";
+    $("gCoyote").style.width = Math.min(100, (res.coyoteTicksRemaining / Math.max(1, config.defaultCoyoteTicks || 1)) * 100) + "%";
+  }
+
+  function renderPresets() {
+    const el = $("presetList");
+    el.innerHTML = "";
+    E.PRESETS.forEach(p => {
+      const locked = IS_LITE && !LITE_UNLOCKED.has(p.presetId);
+      const b = document.createElement("button");
+      b.className = "preset-btn" + (config.presetId === p.presetId ? " active" : "") + (locked ? " locked" : "");
+      b.dataset.preset = p.presetId;
+      b.innerHTML = "<span>" + p.presetName + "</span><span>" + (locked ? "🔒" : p.moves.length + "m") + "</span>";
+      b.onclick = () => loadPreset(p.presetId);
+      el.appendChild(b);
+    });
+  }
+
+  function renderGlobalInputs() {
+    $("cfgBuffer").value = config.defaultBufferTicks;
+    $("cfgCoyote").value = config.defaultCoyoteTicks;
+    $("cfgJumpBuf").value = config.defaultJumpBufferTicks;
+    $("cfgMotionWin").value = config.motionWindowTicks;
+    $("cfgMeter").value = config.maxMeter;
+    $("cfgRegen").value = config.meterRegenPerTick;
+  }
+
+  function renderMoveList() {
+    const el = $("moveList");
+    el.innerHTML = "";
+    const runningId = arena.lastStep ? arena.lastStep.activeMoveId : "";
+    config.moves.forEach((m, i) => {
+      const b = document.createElement("button");
+      b.className = "move-row" + (i === selectedMoveIdx ? " active" : "") + (m.id === runningId ? " running" : "");
+      b.dataset.moveIndex = String(i);
+      const trig = m.triggerMotion !== "None" ? (m.triggerMotion + "+" + m.triggerButton) : m.triggerButton;
+      b.innerHTML = "<span>" + m.name + "</span><span class='tag'>" + trig + " " + m.startupTicks + "/" + m.activeTicks + "/" + m.recoveryTicks + "</span>";
+      b.onclick = () => { selectedMoveIdx = i; renderMoveList(); renderMoveEditor(); drawTimeline(arena.lastStep); };
+      el.appendChild(b);
+    });
+  }
+
+  function renderMoveEditor() {
+    const m = config.moves[selectedMoveIdx];
+    if (!m) return;
+    $("edId").value = m.id;
+    $("edName").value = m.name;
+    $("edButton").value = m.triggerButton;
+    $("edMotion").value = m.triggerMotion;
+    $("edStartup").value = m.startupTicks;
+    $("edActive").value = m.activeTicks;
+    $("edRecovery").value = m.recoveryTicks;
+    $("edCancelStart").value = m.cancelStartTick;
+    $("edCancelEnd").value = m.cancelEndTick;
+    $("edDamage").value = m.damage;
+    $("edMeter").value = m.meterCost;
+    $("edPriority").value = m.priority;
+    $("edStarter").checked = !!m.isStarter;
+    $("edAir").checked = !!m.isAirMove;
+    $("edHitConfirm").checked = !!m.requireHitConfirm;
+    $("edFollowUps").value = (m.allowedFollowUpIds || []).join(", ");
+
+    const chips = $("branchChips");
+    chips.innerHTML = "";
+    if (!m.allowedFollowUpIds || m.allowedFollowUpIds.length === 0) {
+      chips.innerHTML = "<span style='color:var(--muted);font-size:11px'>No cancel follow-ups (ender move)</span>";
+    } else {
+      m.allowedFollowUpIds.forEach(fid => {
+        const idx = config.moves.findIndex(x => x.id === fid);
+        const span = document.createElement("button");
+        span.className = "chip";
+        span.textContent = "→ " + (idx >= 0 ? config.moves[idx].name : fid + " (missing)");
+        span.onclick = () => {
+          if (idx >= 0) { selectedMoveIdx = idx; renderMoveList(); renderMoveEditor(); drawTimeline(arena.lastStep); }
+        };
+        chips.appendChild(span);
+      });
+    }
+  }
+
+  function renderAudit() {
+    const findings = E.auditConfig(config);
+    $("auditCount").textContent = findings.length + " findings";
+    const el = $("auditList");
+    el.innerHTML = "";
+    if (findings.length === 0) {
+      el.innerHTML = "<div class='audit-item ok'>✓ Clean frame data — 0 errors, 0 warnings across " + config.moves.length + " moves.</div>";
+      return;
+    }
+    findings.forEach(f => {
+      const div = document.createElement("div");
+      div.className = "audit-item " + f.severity;
+      div.textContent = "[" + f.code + "] " + f.message;
+      el.appendChild(div);
+    });
+  }
+
+  function renderTape() {
+    const el = $("historyTape");
+    const hist = runner.history;
+    if (hist.length === 0) {
+      el.innerHTML = "<div style='color:var(--muted);font-size:11px'>Press buttons or run a macro to record inputs…</div>";
+      return;
+    }
+    let html = "";
+    for (let i = hist.length - 1; i >= Math.max(0, hist.length - 14); i--) {
+      const h = hist[i];
+      const glyph = DIR_GLYPHS[h.direction] || "•";
+      const btn = h.button !== "None" ? ("<span class='tag'>" + h.button + "</span>") : "";
+      const mot = h.detectedMotion !== "None" ? ("<span class='tag' style='color:#fde68a'>" + h.detectedMotion + "</span>") : "";
+      html += "<div class='tape-row'><span class='dt'>+" + h.tickDelta + "f</span><span class='dir'>" + glyph + h.direction + "</span>" + btn + mot + "<span class='note'>" + (h.note || "") + "</span></div>";
+    }
+    el.innerHTML = html;
+  }
+
+  function getExportText() {
+    if (exportTab === "json") return E.toJson(config);
+    if (exportTab === "csv") return E.toCsv(config);
+    return E.toCSharpSnippet(config, "BuildComboConfig");
+  }
+
+  function renderExport() {
+    document.querySelectorAll(".tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.tab === exportTab);
+    });
+    const pre = $("exportPre");
+    if (IS_LITE && exportTab !== "json") {
+      pre.textContent = "// " + exportTab.toUpperCase() + " export is unlocked in InputCombo Pro ($7.99).\n// Upgrade at: " + UPGRADE_URL;
+      return;
+    }
+    pre.textContent = getExportText();
+  }
+
+  function syncConfigToRunner() {
+    runner.loadConfig(config);
+    renderMoveList();
+    renderAudit();
+    renderExport();
+    drawTimeline(arena.lastStep);
+  }
+
+  function bindEvents() {
+    // Global config inputs
+    const bindNum = (id, key, isFloat) => {
+      $(id).addEventListener("change", () => {
+        const v = isFloat ? parseFloat($(id).value) : parseInt($(id).value, 10);
+        config[key] = isNaN(v) ? 0 : v;
+        syncConfigToRunner();
+      });
+    };
+    bindNum("cfgBuffer", "defaultBufferTicks", false);
+    bindNum("cfgCoyote", "defaultCoyoteTicks", false);
+    bindNum("cfgJumpBuf", "defaultJumpBufferTicks", false);
+    bindNum("cfgMotionWin", "motionWindowTicks", false);
+    bindNum("cfgMeter", "maxMeter", true);
+    bindNum("cfgRegen", "meterRegenPerTick", true);
+
+    // Move editor inputs
+    const updateMove = fn => {
+      const m = config.moves[selectedMoveIdx];
+      if (!m) return;
+      fn(m);
+      syncConfigToRunner();
+      renderMoveEditor();
+    };
+    $("edId").addEventListener("change", () => updateMove(m => { m.id = $("edId").value.trim(); }));
+    $("edName").addEventListener("change", () => updateMove(m => { m.name = $("edName").value; }));
+    $("edButton").addEventListener("change", () => updateMove(m => { m.triggerButton = $("edButton").value; }));
+    $("edMotion").addEventListener("change", () => updateMove(m => { m.triggerMotion = $("edMotion").value; }));
+    $("edStartup").addEventListener("change", () => updateMove(m => { m.startupTicks = parseInt($("edStartup").value, 10) || 0; }));
+    $("edActive").addEventListener("change", () => updateMove(m => { m.activeTicks = parseInt($("edActive").value, 10) || 0; }));
+    $("edRecovery").addEventListener("change", () => updateMove(m => { m.recoveryTicks = parseInt($("edRecovery").value, 10) || 0; }));
+    $("edCancelStart").addEventListener("change", () => updateMove(m => { m.cancelStartTick = parseInt($("edCancelStart").value, 10); if (isNaN(m.cancelStartTick)) m.cancelStartTick = -1; }));
+    $("edCancelEnd").addEventListener("change", () => updateMove(m => { m.cancelEndTick = parseInt($("edCancelEnd").value, 10); if (isNaN(m.cancelEndTick)) m.cancelEndTick = -1; }));
+    $("edDamage").addEventListener("change", () => updateMove(m => { m.damage = parseFloat($("edDamage").value) || 0; }));
+    $("edMeter").addEventListener("change", () => updateMove(m => { m.meterCost = parseFloat($("edMeter").value) || 0; }));
+    $("edPriority").addEventListener("change", () => updateMove(m => { m.priority = parseInt($("edPriority").value, 10) || 0; }));
+    $("edStarter").addEventListener("change", () => updateMove(m => { m.isStarter = $("edStarter").checked; }));
+    $("edAir").addEventListener("change", () => updateMove(m => { m.isAirMove = $("edAir").checked; }));
+    $("edHitConfirm").addEventListener("change", () => updateMove(m => { m.requireHitConfirm = $("edHitConfirm").checked; }));
+    $("edFollowUps").addEventListener("change", () => updateMove(m => {
+      m.allowedFollowUpIds = $("edFollowUps").value.split(",").map(s => s.trim()).filter(Boolean);
+    }));
+
+    // Pro add/remove moves
+    const btnAdd = $("btnAddMove");
+    if (btnAdd) btnAdd.onclick = () => {
+      const idx = config.moves.length + 1;
+      config.moves.push(E.cloneMove({ id: "move_" + idx, name: "Custom Move " + idx, triggerButton: "Light", startupTicks: 4, activeTicks: 3, recoveryTicks: 8, cancelStartTick: 5, cancelEndTick: 12, isStarter: true }));
+      selectedMoveIdx = config.moves.length - 1;
+      syncConfigToRunner();
+      renderMoveEditor();
+    };
+    const btnRem = $("btnRemoveMove");
+    if (btnRem) btnRem.onclick = () => {
+      if (config.moves.length <= 1) return;
+      config.moves.splice(selectedMoveIdx, 1);
+      selectedMoveIdx = Math.max(0, Math.min(selectedMoveIdx, config.moves.length - 1));
+      syncConfigToRunner();
+      renderMoveEditor();
+    };
+
+    // Arcade buttons
+    document.querySelectorAll("[data-btn]").forEach(b => {
+      b.addEventListener("click", () => triggerButton(b.dataset.btn));
+    });
+    // Macro buttons
+    document.querySelectorAll("[data-macro]").forEach(b => {
+      b.addEventListener("click", () => queueMacro(b.dataset.macro));
+    });
+
+    $("btnPause").onclick = () => {
+      paused = !paused;
+      $("btnPause").textContent = paused ? "▶ Resume 60Hz" : "⏸ Pause";
+    };
+    $("btnStep").onclick = () => { paused = true; $("btnPause").textContent = "▶ Resume 60Hz"; stepSimulation(); };
+    $("btnReset").onclick = () => { runner.reset(); macroQueue = []; resetArenaPose(); renderTape(); drawArena(null); drawTimeline(null); };
+    $("chkAutoHit").onchange = () => { autoHitConfirm = $("chkAutoHit").checked; };
+
+    // Export tabs
+    document.querySelectorAll(".tab").forEach(t => {
+      t.onclick = () => { exportTab = t.dataset.tab; renderExport(); };
+    });
+    $("btnCopyExport").onclick = () => {
+      if (IS_LITE && exportTab !== "json") return;
+      const txt = getExportText();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      $("btnCopyExport").textContent = "Copied!";
+      setTimeout(() => { $("btnCopyExport").textContent = "Copy"; }, 1200);
+    };
+    const btnDl = $("btnDownloadExport");
+    if (btnDl) {
+      btnDl.onclick = () => {
+        const ext = exportTab === "json" ? "json" : exportTab === "csv" ? "csv" : "cs";
+        const blob = new Blob([getExportText()], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (config.presetId || "combo") + "." + ext;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 500);
+      };
+    }
+    const imp = $("importJsonFile");
+    if (imp) {
+      imp.onchange = e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(String(r.result));
+            config = E.cloneConfig(parsed);
+            selectedMoveIdx = 0;
+            syncConfigToRunner();
+            renderPresets();
+            renderGlobalInputs();
+            renderMoveEditor();
+            showBanner("Imported JSON: " + config.presetName);
+          } catch (err) {
+            showBanner("Invalid JSON file");
+          }
+        };
+        r.readAsText(f);
+      };
+    }
+
+    // Keyboard controls
+    window.addEventListener("keydown", e => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+      if (KEY_TO_BTN[e.code] && !heldKeys.has(e.code)) {
+        e.preventDefault();
+        triggerButton(KEY_TO_BTN[e.code]);
+      }
+      heldKeys.add(e.code);
+    });
+    window.addEventListener("keyup", e => {
+      if (KEY_TO_BTN[e.code]) queuedReleasedMask |= E.buttonBit(KEY_TO_BTN[e.code]);
+      heldKeys.delete(e.code);
+    });
+  }
+
+  function renderAll() {
+    renderPresets();
+    renderGlobalInputs();
+    renderMoveList();
+    renderMoveEditor();
+    renderAudit();
+    renderTape();
+    renderExport();
+    drawArena(arena.lastStep);
+    drawTimeline(arena.lastStep);
+  }
+
+  // Expose helper for automated testing & screenshots
+  window.__InputComboApp = {
+    loadPreset,
+    queueMacro,
+    stepSimulation,
+    triggerButton,
+    setExportTab(t) { exportTab = t; renderExport(); },
+    getConfig: () => config,
+    getRunner: () => runner
+  };
+
+  bindEvents();
+  renderAll();
+  document.body.dataset.ready = "1";
+
+  // 60Hz deterministic fixed-step loop
+  let acc = 0;
+  let lastTs = performance.now();
+  const STEP_MS = 1000 / 60;
+  function raf(ts) {
+    const dt = Math.min(100, ts - lastTs);
+    lastTs = ts;
+    if (!paused) {
+      acc += dt;
+      while (acc >= STEP_MS) {
+        stepSimulation();
+        acc -= STEP_MS;
+      }
+    }
+    requestAnimationFrame(raf);
+  }
+  requestAnimationFrame(raf);
+})();
+
+</script>
+</body>
+</html>
